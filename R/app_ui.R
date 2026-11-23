@@ -153,7 +153,7 @@ ui <- shinyUI(fluidPage(  # UI ----
                            h1("Orientation analysis"),
                            column(10, align="center",
                                   HTML("<div  style=width:50%;, align=left>",
-                                       "To apply <a href=https://doi.org/10.5281/zenodo.15236694 target=_blank>fabric analysis</a> methods to the spatial orientation of the refitting relationships with the <a href=https://analytics.huma-num.fr/Sebastien.Plutniak/fabryka/ target=_blank><i>fabryka</i></a> application, select three variables for X, Y, and Z coordinate:
+                                       "To apply <a href=https://doi.org/10.5281/zenodo.15236694 target=_blank>fabric analysis</a> methods to the spatial orientation of the refitting relationships with the <a href=https://analytics.huma-num.fr/Sebastien.Plutniak/fabryka/ target=_blank><i>fabryka</i></a> application, select three variables for X, Y, and Z coordinates:
                                     <ul><li>"),
                                       uiOutput("fabryka.export2"),
                                   HTML("</li></li><li>"),
@@ -1033,7 +1033,9 @@ ui <- shinyUI(fluidPage(  # UI ----
                             br(),
                             column(12, align="center",
                                    DT::DTOutput("datasetsTab",  width="100%"), 
-                                   br()
+                                   br(),
+                                   downloadButton("datasets.download", "as CSV"),
+                                   br(), br()
                             ) # end column
                    ), #end dataset tabPanel  
                                           tabPanel("References", # REFERENCES ----  

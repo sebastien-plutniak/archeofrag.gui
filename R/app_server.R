@@ -2993,12 +2993,13 @@ output$robustnessText <- renderText({robustnessText()})
                                                           get.data.comment(x, 5),
                                                           " target=_blank>", 
                                                           get.data.comment(x, 5),
-                                                          "</a>"))
+                                                          "</a>")),
+    "doi.raw" = sapply(fragments.datasets, get.data.comment, 5)
   )
   row.names(refit.summary) <- seq_len(nrow(refit.summary))
   
   output$datasetsTab <- DT::renderDT({ 
-    DT::datatable(refit.summary, rownames = TRUE,
+    DT::datatable(refit.summary[, -8], rownames = TRUE,
                   escape = seq(1, 6),
                   style = "default",
                   selection = 'none',
@@ -3007,5 +3008,14 @@ output$robustnessText <- renderText({robustnessText()})
                   )
     )
   })
+  
+  
+  ## dl datasets table ----
+  output$datasets.download <- downloadHandler(
+    filename =  paste0("archeofrag-datasets.csv"),
+    content = function(file) {
+      utils::write.csv(refit.summary[, -7], file, row.names = TRUE)
+    }
+  )
   
 } # end server
