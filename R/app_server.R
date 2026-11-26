@@ -96,18 +96,20 @@ server <- function(input, output, session) {
   })
   
   # datasets list ----
-  datasets <- utils::data(package = "archeofrag")$result[, "Item"]
-  data.names <- gsub(".*\\((.*)\\)","\\1", datasets)
+  archeofrag.datasets <- utils::data(package = "archeofrag")$result[, "Item"]
+  archeofrag.datasets <- archeofrag.datasets[ - grep(".similarity", archeofrag.datasets)]
+  
+  data.names <- gsub(".*\\((.*)\\)","\\1", archeofrag.datasets)
   data.names <- gsub("([A-Z])"," \\1", data.names)
   data.names <- gsub("^ ", "", data.names)
-  names(data.names) <-  gsub("^(.*)\\..*","\\1", datasets)
+  names(data.names) <-  gsub("^(.*)\\..*","\\1", archeofrag.datasets)
   
-  # dataset selector ----
-  output$dataset.selector <- renderUI({
+  output$dataset.selector <- renderUI({  
     data.names <- sort(c("-", data.names, "Rubish Site *"))
-    selectInput("use_example", "Load example data", 
-                choices = c(data.names, use.names=FALSE), selected = "-")
-  })
+      selectInput("use_example", "Load example data", 
+                  choices = c(data.names, use.names=FALSE), 
+                  selected = "-")
+                  })
   
   
   graph.data <- reactive({
@@ -118,7 +120,7 @@ server <- function(input, output, session) {
       eval(parse(text = paste0("edges.df <- archeofrag::",   names(data.names[idx]), ".connection" )))
       eval(parse(text = paste0("objects.df <- archeofrag::", names(data.names[idx]), ".fragments" )))
     } else if(input$use_example == "Rubish Site *"){
-      edges.df <- rubish$connection
+      edges.df   <- rubish$connection
       objects.df <- rubish$fragments
     } else {
       
@@ -229,7 +231,6 @@ server <- function(input, output, session) {
     
     g.data <- graph.data()
     objects.df <- g.data$objects.df
-    
     choices.val <- names(objects.df)
     choices.val <- choices.val[ ! tolower(choices.val) == "id"]
     names(choices.val) <- names(choices.val)
@@ -244,9 +245,17 @@ server <- function(input, output, session) {
     
     if(input$subset.variable == "-") return()
     
+    removeNotification("subset.variable_too.many.values")
+    
     g.data <- graph.data()
     objects.df <- g.data$objects.df
     values <- sort(unique(eval(parse(text = paste0("objects.df$", input$subset.variable)))))
+    
+    if(length(values) > 100){ 
+      showNotification(paste0("The '", input$subset.variable, "' variable has too many values. Select another variable."),
+                       id ="subset.variable_too.many.values",   duration = 8, type = "warning")
+      return()
+    }
     
     checkboxGroupInput("subset.values", "", choices = values, selected = values) 
   })
@@ -360,34 +369,46 @@ server <- function(input, output, session) {
   
   
   
-  graph.list <- reactive({ 
+  graph.list <- reactive({
     req(graph.complete)
     if(is.null(graph.complete())) return()
     
     graph <- graph.complete()
     
     sp.units <- unique(igraph::V(graph)$spatial.variable)
-    if(length(sp.units) == 1) {
-      
-      if(input$subset.variable != "-"){
-        if(is.null(input$subset.values)) return()
-        
-        g.list <- lapply(input$subset.values, function(x){
-          g  <- igraph::induced_subgraph(graph,
-                                         igraph::vertex_attr(graph, input$subset.variable) == x)
-          g <- igraph::delete_vertices(g, igraph::degree(g) == 0)
-          g <- igraph::set_graph_attr(g, "subset.name", x)
-        })
-        names(g.list) <- input$subset.values
-        return(g.list)
-      }
-      
+    
+    removeNotification("spatial.variable_too.many.values")
+    
+    if(input$spatial.variable == "-") {
       g.list <- list(graph)
-      names(g.list) <- sp.units
-      return(g.list)
+      names(g.list) <- "Fullgraph"
+      g.list
     }
     
-    if(length(sp.units) < 2) return()
+    
+      if(length(sp.units) == 1) {
+        if(input$subset.variable != "-"){
+          if(is.null(input$subset.values)) return()
+          
+          g.list <- lapply(input$subset.values, function(x){
+            g  <- igraph::induced_subgraph(graph,
+                                           igraph::vertex_attr(graph, input$subset.variable) == x)
+            g <- igraph::delete_vertices(g, igraph::degree(g) == 0)
+            g <- igraph::set_graph_attr(g, "subset.name", x)
+          })
+          names(g.list) <- input$subset.values
+          return(g.list)
+        }
+    }
+    
+    if(length(sp.units) < 2){ return()   }
+    
+    if(length(sp.units) > 50){ 
+      showNotification(paste0("The '", input$spatial.variable, "' variable has too many values. Select another variable."),
+                       id ="spatial.variable_too.many.values",   duration = 8, type = "warning")
+      return()
+    }
+    
     pairs <- utils::combn(sort(sp.units), 2)
     
     morpho.variable <- input$morpho.variable
@@ -498,7 +519,7 @@ server <- function(input, output, session) {
   
   
   
-  # data set presentations ----
+  # PRESENTATION ----
   output$dataset.presentation <- renderUI({
     req(graph.data(), graph.complete())
     
@@ -953,7 +974,7 @@ observe({
   
   edges.to.remove.perc <- seq(input$robustnessRange[1],
                               input$robustnessRange[2], by = input$robustnessStep) / 100
-  my.seed <- input$robustnessSeed
+  my.seed <- as.integer(input$robustnessSeed)
   if(is.na(input$robustnessSeed)){
     my.seed <- sample(seq_len(1000), 1)
   }
@@ -1012,7 +1033,7 @@ observeEvent(input$goRobustness, {
                              g.sub <- archeofrag::frag.edges.weighting(g.sub, "spatial.variable")
                              c(edges.to.remove.perc[i], archeofrag::frag.layers.cohesion(g.sub, "spatial.variable"))
                            }
-      } else {
+      } else { # serial execution
         idx <- 1
         res <- foreach::foreach(edges.to.remove = edges.to.remove.perc, .combine='rbind') %:%
           foreach::foreach(replications = seq_len(input$robustnessReplications),
@@ -1207,7 +1228,7 @@ output$robustnessText <- renderText({robustnessText()})
   observe({
     req(input$replications, input$simulSeed)
     
-    seed.simul <- input$simulSeed
+    seed.simul <- as.integer(input$simulSeed)
     if(is.na(input$simulSeed)){
       seed.simul <- sample(seq_len(100), 1)
     }
@@ -2968,48 +2989,57 @@ output$robustnessText <- renderText({robustnessText()})
     session$sendCustomMessage("txt", OMCode.plaintext)
   })
   
+  
   # DATASETS ----
-  
-  refit.datasets <- utils::data(package = "archeofrag")$result[, "Item"]
-  refit.datasets <- gsub("(.*) \\(.*","\\1", refit.datasets)
-  
-  refit.datasets <- refit.datasets[ - grep(".similarity", refit.datasets)]
-  
-  connection.datasets <- refit.datasets[ grep(".connection", refit.datasets)]
-  fragments.datasets <- refit.datasets[ grep(".fragments", refit.datasets)]
+  archeofrag.datasets <- gsub("(.*) \\(.*","\\1", archeofrag.datasets)
+  connection.datasets <- archeofrag.datasets[ grep(".connection", archeofrag.datasets)]
+  fragments.datasets <- archeofrag.datasets[ grep(".fragments", archeofrag.datasets)]
   
   get.data.comment <- function(dataname, comm.index){
     eval(parse(text = paste0("comment(archeofrag::", dataname, ")[", comm.index, "]")))
   }
   
+
   refit.summary <- data.frame(
-    "Name" = sapply(fragments.datasets, get.data.comment,  1),
-    "Fragments" = sapply(fragments.datasets, function(x) eval(parse(text = paste0("nrow(archeofrag::", x, ")")))),
-    "Relations" = sapply(connection.datasets, function(x) eval(parse(text = paste0("nrow(archeofrag::", x, ")")))),
+    "Name" = sapply(fragments.datasets, get.data.comment, 1),
+    "Fragments" = NA,
+    "Relations" = NA,
     "Material" = tolower(sapply(fragments.datasets, get.data.comment, 2)),
     "Period" = sapply(fragments.datasets, get.data.comment, 3),
     "Spatial variables" = as.numeric(sapply(fragments.datasets, get.data.comment, 4)),
     "doi" = sapply(fragments.datasets, function(x) paste0("<a href=https://doi.org/",
                                                           get.data.comment(x, 5),
-                                                          " target=_blank>", 
+                                                          " target=_blank title='Click to access it.' >", 
                                                           get.data.comment(x, 5),
                                                           "</a>")),
     "doi.raw" = sapply(fragments.datasets, get.data.comment, 5)
   )
   row.names(refit.summary) <- seq_len(nrow(refit.summary))
   
+  g_list <- lapply(seq_len(length(connection.datasets)), function(x){
+    eval(parse(text = paste0("g <- archeofrag::make_frag_object(cr = archeofrag::", connection.datasets[x],
+                             ", fragments=archeofrag::", ... =   fragments.datasets[x], ")" )))
+    g <- archeofrag::make_cr_graph(g)
+    g
+  })
+  
+  refit.summary$Fragments <- sapply(g_list, igraph::gorder)
+  refit.summary$Relations <- sapply(g_list, igraph::gsize)
+  
   output$datasetsTab <- DT::renderDT({ 
-    DT::datatable(refit.summary[, -8], rownames = TRUE,
-                  escape = seq(1, 6),
+     DT::datatable(refit.summary[, -8], rownames = TRUE,
+                  escape = seq(3, 6),
                   style = "default",
-                  selection = 'none',
-                  options = list(dom = 't',
-                                 pageLength = nrow(refit.summary)
-                  )
+                  selection = 'single',
+                  options = list(dom = 't', pageLength = nrow(refit.summary))
     )
   })
   
-  
+  observeEvent(input$use_example, {
+    row.id <- which(unique(data.names) == input$use_example)
+        DT::selectRows(DT::dataTableProxy("datasetsTab"), row.id)
+})
+      
   ## dl datasets table ----
   output$datasets.download <- downloadHandler(
     filename =  paste0("archeofrag-datasets.csv"),
@@ -3017,5 +3047,23 @@ output$robustnessText <- renderText({robustnessText()})
       utils::write.csv(refit.summary[, -7], file, row.names = TRUE)
     }
   )
+  
+  ## load dataset individual links ----
+    observeEvent(input$datasetsTab_rows_selected, {
+      
+    dataset.name <- fragments.datasets[ input$datasetsTab_rows_selected ]
+    dataset.name <- gsub("^(.*)\\..*", "\\1", dataset.name)
+    
+    updateSelectInput(session,
+                      "use_example", "Load example data", 
+                      choices = c("-", data.names, use.names=FALSE), 
+                      selected = unique(data.names[names(data.names) %in% dataset.name])
+    )    
+  })
+  
+  # FIGURES to zoom in -----
+  output$workflow <- renderUI({tags$img(src = 'www/workflow.png', width = 500, align="center")})
+  output$hypotheses6 <- renderUI({tags$img(src = 'www/simulation-6-hypotheses.png', width = 500, align="center")})
+  
   
 } # end server

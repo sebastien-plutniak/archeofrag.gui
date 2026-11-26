@@ -17,7 +17,6 @@ css <- '
   border-right-color: #73AD21;
 }
 '
-
 js <- "
 $(function () {
   $('[data-toggle=tooltip]').tooltip()
@@ -77,7 +76,7 @@ ui <- shinyUI(fluidPage(  # UI ----
                 <img width='100%' src=www/general-idea.png><br><br>"),
                 uiOutput("dataset.presentation"),                                                
                 HTML("<p>
-                <h3>Aims</h3>
+                <h2>Aims</h2>
                  <i>archeofrag.gui</i> aids in assessing the <b>distinctions</b> between observed <b>archaeological spatial units</b> (e.g. layers, pits, etc.) and their <b>formation process</b> by examining the refitting relationships between fragments of objects contained in these units.
                  <ul>
                   <li>How relevant is it to differentiate layers A and B? What about layers B and C?</li>
@@ -94,11 +93,12 @@ ui <- shinyUI(fluidPage(  # UI ----
                   </ul>
                   These principles reduce the quantity of relevant and usable data, but ensure analytical robustness in return.
                 </p>
+                <h2>Data load and inspection</h2>
                 <h3>Input Data</h3>
                 <p>
                   Use the menu on the left to upload your 'relationships' and 'fragments' data as CSV files. 
                   <ul>
-                    <li>The <b>relationships</b> table must have a row for each refitting relationship and two columns containing the identifiers of each pair of refitting fragments, respectively;</li>
+                    <li>The <b>relationships</b> table must have a row for each refitting relationship and two columns containing the identifiers of each pair of refitting fragments, respectively.</li>
                     <li>The <b>fragments</b> table must have a row for each fragment and, at least, a column for fragments' unique identifiers and a column for the spatial units they belong to. Optionally, columns with morphometric data (e.g. length, surface) and with the fragments' X, Y, Z coordinates  can be used.</li>
                   </ul>
                   Alternatively, explore 'Rubish Site' playground data or load <b>real-world</b> archaeological datasets (see details in the 'Datasets' tab).
@@ -113,14 +113,23 @@ ui <- shinyUI(fluidPage(  # UI ----
                   </p>
                 <h3>Visualisation & orientation analysis</h3>
                 <p>
-                  In this tab, visualise and check the selected data for first <b>graphical explorations</b>. Fragments and their connection relationships can be ploted to highlight either the  fragmentation graph <b>topology</b> or their spatial distribution in the archaeological s<b>physical</b> space. Furthermore, data can be exported to a third-party application to apply fabrics analysis methods to the <b>orientation</b> of the connection relationships.
+                  In this tab, visualise and check the selected data for first <b>graphical explorations</b>. Fragments and their connection relationships can be ploted to highlight either the  fragmentation graph <b>topology</b> or their spatial distribution in the archaeological <b>physical</b> space. Furthermore, data can be exported to a third-party application to apply fabrics analysis methods to the <b>orientation</b> of the connection relationships.
                 </p>                  
-                <h3>Spatial units cohesion analysis</h3>
+                  <h2>Analysis</h2>
+                  <h3>Workflow</h3>
+                  <div align=center>"),
+                uiOutput("workflow"),
+                tags$style('div#workflow:hover {
+                                     transform: scale(2.5);
+                                     transform-origin: center center;
+                                    }'),
+                HTML("</div>  
+                <h3>Spatial units cohesion measurement</h3>
                 <p>In this tab, statistics are reported for all pairs of spatial units documented in the selected 'Spatial variable': number of fragments and refitting relationships, etc.  <b>Cohesion</b> and <b>admixture</b> values are calculated using the TSAR method. Tables and figures facilitate the exploration of the results.
                 </p>
-                <p>Admixture values helps for <b>anomaly detection</b> in the spatial units ordering and/or spatial distribution of refitting connection.</p>
+                <p>Admixture values helps for <b>anomaly detection</b> in the spatial units ordering and/or spatial distribution of refitting connection relationships.</p>
                 <p>Methods are also offered to assess the <b>robustness</b> of the cohesion measures.</p>
-                <h3>Spatial units optimisation</h3>
+                <h3>Spatial units merging optimisation</h3>
                 <p> The spatial units defined in the input dataset might need critical revision. This tab allows
                 <ol>
                   <li> for the <b>fast exploration</b> of multiple options to merge those spatial units,</li>
@@ -130,12 +139,12 @@ ui <- shinyUI(fluidPage(  # UI ----
                 <h3>Site formation simulation</h3>
                 <p>This tab presents functions to investigate the formation process of the selected pair of spatial units. 
                 Simulation is used to compare it to similar artificial data while controlling differences in some parameters.
-                Here, the chosen pair of spatial units is compared to simulated data generated under two formation hypotheses:
+                Here, the chosen pair of spatial units is compared to simulated data generated under six main formation hypotheses, combining:
                 <ul>
-                    <li>H1, the archaeological material studied comes from a <b>single deposition event</b>.</li>
-                    <li>H2, the material was deposited during <b>two deposition events</b>.</li>
+                    <li>the <b>number of deposition events</b>, one or two.</li>
+                    <li>the <b>fragment transport direction</b>, bidirectional or unidirectional.</li>
                 </ul>
-                 Using the <i>archeofrag</i> R package, other hypotheses can be tested by adjusting the simulator parameters.
+                 However, many more hypotheses can be tested by adjusting the simulator parameters.
                 </p>
                 <br>
                 </div>"))
@@ -386,7 +395,7 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                                          min=30, max=1000,
                                                                          value = 60)),
                                                      column(1,
-                                                            numericInput("robustnessSeed", "Seed", value=NULL, min=1, max=50),
+                                                            numericInput("robustnessSeed", "Seed", value=NULL, min=1, max=1000, step=1),
                                                             ),
                                                      column(1,
                                                             actionButton("goRobustness", "Run"),
@@ -530,9 +539,9 @@ ui <- shinyUI(fluidPage(  # UI ----
                     <tbody>
                       <tr>
                         <td></td>
-                        <td> 1 &#8660; 2</td>
-                        <td> 1 &#8658; 2</td>
                         <td> 1 &#8656; 2</td>
+                        <td> 1 &#8658; 2</td>
+                        <td> 1 &#8660; 2</td>
                       </tr>
                       <tr>
                         <td>One (H1)</td>
@@ -548,9 +557,13 @@ ui <- shinyUI(fluidPage(  # UI ----
                       </tr>
                     </tbody>
                     </table>
-                    </p>
-                    </p>
-                    <h3>1. Number of deposition events</h3>
+                    </p><br>"),
+                    uiOutput("hypotheses6"),
+                    tags$style('div#hypotheses6:hover {
+                     transform: scale(2);
+                     transform-origin: center center;
+                    }'),                                      
+                    HTML("<h3>1. Number of deposition events</h3>
                     <p>
                     Fragmentation graphs can be generated for two hypotheses regarding the number of deposition events involved in the formation of the considered pair of spatial units:
                     <ol type='1'>
@@ -705,7 +718,7 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                       column(1,
                                                         span(`data-toggle` = "tooltip", `data-placement` = "bottom",
                                                            title = "If non null, seed for pseudorandom number generation. Executions with the same seed return the same results.",
-                                                           numericInput("simulSeed", "Seed", value=NULL, min=1, max=50, width = "100%"),
+                                                           numericInput("simulSeed", "Seed", value=NULL, min=1, max=1000, step=1, width = "100%"),
                                                         ), #end span
                                                       ), #end column
                                                       # column(2, 
@@ -1023,12 +1036,13 @@ ui <- shinyUI(fluidPage(  # UI ----
                                           ), # end tabPanel
                    tabPanel("Datasets", # DATASETS ----  
                             h2("Datasets"),
-                            HTML("Properties of the published refit datasets duplicated in the  <i>archeofrag</i> package:
+                            HTML("Properties of the published refitting datasets embedded in the  <i>archeofrag</i> package:
                                  <ul>
                                    <li><b>Relations</b>: number of connection relationships (i.e. physical refits)</li>
                                    <li><b>Material</b>: raw material(s), ordered by frequency.</li>
                                    <li><b>Spatial variable(s)</b>: number of archaeologically observed spatial variables (e.g. layer, trench, pit, etc.). NB: artificial spatial units are excluded (e.g. grid squares, excavation spits, etc.)</li>
                                 </ul>
+                                Click on a row to load a dataset.
                                  "),
                             br(),
                             column(12, align="center",
@@ -1051,7 +1065,7 @@ ui <- shinyUI(fluidPage(  # UI ----
                   <li><b>Plutniak, S. 2022a</b>. 'Archeofrag: an R package for Refitting and Spatial Analysis in Archaeology', <i>Journal of Open Source Software</i>, 7 (75), p. 4335. doi: <a href=https://doi.org/10.21105/joss.04335 target=_blank>10.21105/joss.04335</a>.</li>
                   <li><b>Plutniak, S. 2022b</b>. '<a href=https://rzine.gitpages.huma-num.fr/site/ressources/20220811_archeofrag_joss/ target=_blank>Archeofrag: un package R pour les remontages et l'analyse spatiale en arch&#233;ologie</a>', <i>Rzine</i>.</li>
                 </ul>
-                The programming code of these software is distributed openly: 
+                The programming code of these software tools is openly distributed on: 
                 <ul>
                   <li><i>archeofrag</i>: <a target=_blank, href=https://cran.r-project.org/package=archeofrag>CRAN</a>, <a target=_blank, href=https://github.com/sebastien-plutniak/archeofrag/>github</a>,  <a target=_blank, href=https://doi.org/10.5281/zenodo.4271900>zenodo</a> </li>
                   <li><i>archeofrag.gui</i>: <a target=_blank, href=https://cran.r-project.org/package=archeofrag.gui>CRAN</a>, <a target=_blank, href=https://github.com/sebastien-plutniak/archeofrag.gui/>github</a>,  <a target=_blank, href=https://doi.org/10.5281/zenodo.14554894>zenodo</a></li>
@@ -1078,7 +1092,7 @@ ui <- shinyUI(fluidPage(  # UI ----
                   <li><b>Etiolles D71</b>: Caron-Laviolette E. 2026. 'Lithic data from the D71 dwellings at Etiolles palaeolithic site (stone industries description and refitting)'. <i>Zenodo</i>. doi: <a href=https://doi.org/10.5281/zenodo.22663797 target=_blank>10.5281/zenodo.22663797</a>.</li>
                   <li><b>Font-Juvenal</b>: Caro J. 2024. 'Font-Juvenal_Refiting'. <i>Zenodo</i>. doi:  <a href=https://doi.org/10.5281/zenodo.14515444 target=_blank>10.5281/zenodo.14515444</a>.</li>  
                   <li><b>Fumane</b>: Falcucci A. 2025. 'Research compendium for: Refitting the Context: A Reconsideration of Cultural Change among Early Homo sapiens at Fumane Cave through Blade Break Connections, Spatial Taphonomy, and Lithic Technology. <i>Zenodo</i>. doi: <a href=https://doi.org/10.5281/zenodo.10965413   target=_blank>10.5281/zenodo.10965413</a>.</li> 
-                  <li><b>Gazel</b>: Caro J. 2026. 'Archaeological data from the Gazel site (France) Neolihic Epicardial and Postcardial occupations (pottery refits)'. <i>Zenodo</i>. doi:  <a href=https://doi.org/10.5281/zenodo.24093647 target=_blank>10.5281/zenodo.24093647</a>.</li>
+                  <li><b>Gazel</b>: Caro J. 2026. 'Archaeological data from the Gazel site (France) Neolithic Epicardial and Postcardial occupations (pottery refits)'. <i>Zenodo</i>. doi:  <a href=https://doi.org/10.5281/zenodo.24093647 target=_blank>10.5281/zenodo.24093647</a>.</li>
                   <li><b>Geelbek</b>: Conard N. J.,  A. W. Kandel,  S. Plutniak. 2025. 'Refitting archaeological objects from the Geelbek Dunes Middle and Later Stone Age site (South Africa)'. <i>Zenodo</i>. doi: <a href=https://doi.org/10.5281/zenodo.15803288 target=_blank>10.5281/zenodo.15803288</a>.</li>
                   <li><b>Grande Rivoire 1st Meso</b> and <b>Grande Rivoire 2nd Meso</b>: Derbord L., A. Angelin. 2025. 'Mesolithic artefact refitting data from La Grande Rivoire (Sassenage, Is&#232;re)'. <i>Zenodo</i>. doi: <a href=https://doi.org/10.5281/zenodo.15289796 target=_blank>10.5281/zenodo.15289796</a>.</li>
                   <li><b>Grotte 16</b>: Dancette C., E. Discamps, S. Plutniak. 2025. 'Bone refits from the Grotte XVI Pleistocene Faunal Assemblage (C&#233;nac-et-Saint-Julien, France)'. <i>Zenodo</i>. doi: <a href=https://doi.org/10.5281/zenodo.15655628 target=_blank>10.5281/zenodo.15655628</a>.</li>
