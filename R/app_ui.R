@@ -39,43 +39,44 @@ ui <- shinyUI(fluidPage(  # UI ----
                             tags$script(HTML(paste.js))
                           ),
                           sidebarLayout( # side bar ----
-                            sidebarPanel(
-                              h3(div(HTML("<a href=https://github.com/sebastien-plutniak/archeofrag.gui title='Go to the archeofrag.gui page' target=_blank>archeofrag.gui</a> v",
-                                          as.character(utils::packageVersion("archeofrag.gui"))
-                                          ))),
-                              div(HTML("using <a href=https://github.com/sebastien-plutniak/archeofrag title='Go to the archeofrag page' target=_blank>archeofrag</a> v",  as.character(utils::packageVersion("archeofrag")) )),
-                              h3("Computation"),
-                              uiOutput("parallelize.box"),
-                              h3("Input data"),
-                              uiOutput("dataset.selector"),
-                              fileInput('inputEdges', 'Relationships (CSV file):',
-                                        width="70%",
-                                        accept=c('text/csv', 'text/comma-separated-values,text/plain')),
-                              fileInput('inputNodes', 'Fragments (CSV file):',
-                                        width="70%",
-                                        accept=c('text/csv', 'text/comma-separated-values,text/plain')),
-                              radioButtons(inputId = 'sep', label = 'Separator:', 
-                                           choices = c("," =',' , ";"=';'
-                                                       ,"tab"='\t'), inline=T, selected = ','),
-                              
-                              h3("Variable selection"),
-                              uiOutput("subset.selector"),
-                              uiOutput("subset.options"),
-                              uiOutput("variable.selector"),
-                              uiOutput("layers.selector"),
-                              width=2), # end sidebarpanel
-                            
-                            mainPanel(
-                              tabsetPanel(id="tabs", 
-                                          tabPanel("Introduction", # INTRODUCTION ----  
-                                                   column(11, align="center",
-                                                          tags$div(
-                                                            HTML("<div style=width:40%;, align=left>
+                                         sidebarPanel(
+                                           h3(div(HTML("<a href=https://github.com/sebastien-plutniak/archeofrag.gui title='Go to the archeofrag.gui page' target=_blank>archeofrag.gui</a> v",
+                                                       as.character(utils::packageVersion("archeofrag.gui"))
+                                           ))),
+                                           div(HTML("using <a href=https://github.com/sebastien-plutniak/archeofrag title='Go to the archeofrag page' target=_blank>archeofrag</a> v",  as.character(utils::packageVersion("archeofrag")) )),
+                                           h3("Computation"),
+                                           uiOutput("parallelize.box"),
+                                           h3("Input data"),
+                                           uiOutput("dataset.selector"),
+                                           fileInput('inputEdges', 'Relationships (CSV file):',
+                                                     width="70%",
+                                                     accept=c('text/csv', 'text/comma-separated-values,text/plain')),
+                                           fileInput('inputNodes', 'Fragments (CSV file):',
+                                                     width="70%",
+                                                     accept=c('text/csv', 'text/comma-separated-values,text/plain')),
+                                           radioButtons(inputId = 'sep', label = 'Separator:', 
+                                                        choices = c("," =',' , ";"=';'
+                                                                    ,"tab"='\t'), inline=T, selected = ','),
+                                           
+                                           h3("Variable selection"),
+                                           uiOutput("subset.selector"),
+                                           uiOutput("subset.options"),
+                                           uiOutput("variable.selector"),
+                                           uiOutput("layers.selector"),
+                                           width=2), # end sidebarpanel
+                                         
+                                         mainPanel(
+                                           tabsetPanel(id="tabs", 
+                                                       tabPanel("Introduction", # INTRODUCTION ----  
+                                                                column(11, align="center",
+                                                                       tags$div(
+                                                                         HTML("<div style=width:40%;, align=left>
                 <h1><i>archeofrag.gui</i></h1>
                 <br>
                 <img width='100%' src=www/general-idea.png><br><br>"),
-                uiOutput("dataset.presentation"),                                                
-                HTML("<p>
+                                                                         uiOutput("dataset.presentation"),
+                                                                        uiOutput("rubish.seed.button"),
+                                                                         HTML("<p>
                 <h2>Aims</h2>
                  <i>archeofrag.gui</i> aids in assessing the <b>distinctions</b> between observed <b>archaeological spatial units</b> (e.g. layers, pits, etc.) and their <b>formation process</b> by examining the refitting relationships between fragments of objects contained in these units.
                  <ul>
@@ -93,15 +94,21 @@ ui <- shinyUI(fluidPage(  # UI ----
                   </ul>
                   These principles reduce the quantity of relevant and usable data, but ensure analytical robustness in return.
                 </p>
+                
                 <h2>Data load and inspection</h2>
-                <h3>Input Data</h3>
+                <h3>Tutorial</h3>
+                For an introduction and an informal built-in tutorial, explore the 'Rubish site' dataset (click "), 
+                actionLink("load.rubish.link", "here"),
+              HTML(
+              " or select it in the left sidebar menu).",
+                "<h3>Input Data</h3>
                 <p>
                   Use the menu on the left to upload your 'relationships' and 'fragments' data as CSV files. 
                   <ul>
                     <li>The <b>relationships</b> table must have a row for each refitting relationship and two columns containing the identifiers of each pair of refitting fragments, respectively.</li>
                     <li>The <b>fragments</b> table must have a row for each fragment and, at least, a column for fragments' unique identifiers and a column for the spatial units they belong to. Optionally, columns with morphometric data (e.g. length, surface) and with the fragments' X, Y, Z coordinates  can be used.</li>
                   </ul>
-                  Alternatively, explore 'Rubish Site' playground data or load <b>real-world</b> archaeological datasets (see details in the 'Datasets' tab).
+                  Alternatively, load <b>real-world</b> archaeological datasets (see details in the 'Datasets' tab).
                 </p>
                 <h3>Variable selections</h3>
                   <p>By default, the full fragmentation graph is studied. However, in the left menu select:
@@ -118,12 +125,12 @@ ui <- shinyUI(fluidPage(  # UI ----
                   <h2>Analysis</h2>
                   <h3>Workflow</h3>
                   <div align=center>"),
-                uiOutput("workflow"),
-                tags$style('div#workflow:hover {
+                                                                         uiOutput("workflow"),
+                                                                         tags$style('div#workflow:hover {
                                      transform: scale(2.5);
                                      transform-origin: center center;
                                     }'),
-                HTML("</div>  
+                                                                         HTML("</div>  
                 <h3>Spatial units cohesion measurement</h3>
                 <p>In this tab, statistics are reported for all pairs of spatial units documented in the selected 'Spatial variable': number of fragments and refitting relationships, etc.  <b>Cohesion</b> and <b>admixture</b> values are calculated using the TSAR method. Tables and figures facilitate the exploration of the results.
                 </p>
@@ -137,94 +144,133 @@ ui <- shinyUI(fluidPage(  # UI ----
                 </ol>  
                   </p>
                 <h3>Site formation simulation</h3>
-                <p>This tab presents functions to investigate the formation process of the selected pair of spatial units. 
-                Simulation is used to compare it to similar artificial data while controlling differences in some parameters.
-                Here, the chosen pair of spatial units is compared to simulated data generated under six main formation hypotheses, combining:
+                <p>This tab includes functions to investigate the formation process of the selected pair of spatial units by comparing it to similar artificial simulated data while controlling differences through some parameters.
+               The selected pair of spatial units can be compared to simulated data generated under six main formation hypotheses, combining:
                 <ul>
                     <li>the <b>number of deposition events</b>, one or two.</li>
                     <li>the <b>fragment transport direction</b>, bidirectional or unidirectional.</li>
                 </ul>
-                 However, many more hypotheses can be tested by adjusting the simulator parameters.
+                 However, many more hypotheses can be tested through the simulator parameters.
                 </p>
                 <br>
                 </div>"))
-                                                   ) # end column
-                                          ), #end tabPanel
-                tabPanel("Visualisation & orientation analysis", # VISUALISATION ----
-                         fluidRow(
-                           h1("Coordinates selection"),
-                           column(2),
-                           column(2, uiOutput("x.plot.selector")),
-                           column(2, uiOutput("y.plot.selector")),
-                           column(2, uiOutput("z.plot.selector"))
-                         ), #end fluidrow
-                         fluidRow(
-                           h1("Orientation analysis"),
-                           column(10, align="center",
-                                  HTML("<div  style=width:50%;, align=left>",
-                                       "To apply <a href=https://doi.org/10.5281/zenodo.15236694 target=_blank>fabric analysis</a> methods to the spatial orientation of the refitting relationships with the <a href=https://analytics.huma-num.fr/Sebastien.Plutniak/fabryka/ target=_blank><i>fabryka</i></a> application, select three variables for X, Y, and Z coordinates:
+                                                                ) # end column
+                                                       ), #end tabPanel
+                                                       tabPanel("Visualisation & orientation analysis", # VISUALISATION ----
+                                                                fluidRow(
+                                                                  h1("Visualisation & orientation analysis"),
+                                                                  h2("Coordinates selection"),
+                                                                  column(2),
+                                                                  column(2, uiOutput("x.plot.selector")),
+                                                                  column(2, uiOutput("y.plot.selector")),
+                                                                  column(2, uiOutput("z.plot.selector"))
+                                                                ), #end fluidrow
+                                                                fluidRow(
+                                                                  h2("Orientation analysis"),
+                                                                  column(10, align="center",
+                                                                         HTML("<div  style=width:50%;, align=left>",
+                                                                              "To apply <a href=https://doi.org/10.5281/zenodo.15236694 target=_blank>fabric analysis</a> methods to the spatial orientation of the refitting relationships with the <a href=https://analytics.huma-num.fr/Sebastien.Plutniak/fabryka/ target=_blank><i>fabryka</i></a> application, select three variables for X, Y, and Z coordinates:
                                     <ul><li>"),
-                                      uiOutput("fabryka.export2"),
-                                  HTML("</li></li><li>"),
-                                        uiOutput("fabryka.export1"),
-                                  HTML("</li></ul></div>")
-                           )  #end column
-                          ), #end fluidrow
-                           fluidRow(
-                             h1("Fragmentation graph visualisation"),
-                             column(10, align="center",
-                                  HTML("<div  style=width:50%;, align=left>"),
-                                  uiOutput("visualisation.title"),
-                                  HTML("By default, node positions are optimised by the graph drawing method and <b>do not</b> reflect their position within the archaeological space. 
+                                                                         uiOutput("fabryka.export2"),
+                                                                         HTML("</li></li><li>"),
+                                                                         uiOutput("fabryka.export1"),
+                                                                         HTML("</li></ul></div>")
+                                                                  )  #end column
+                                                                ), #end fluidrow
+                                                                fluidRow(
+                                                                  h2("Fragmentation graph visualisation"),
+                                                                  column(10, align="center",
+                                                                         HTML("<div  style=width:50%;, align=left>"),
+                                                                         uiOutput("visualisation.title"),
+                                                                         HTML("By default, node positions are optimised by the graph drawing method and <b>do not</b> reflect their position within the archaeological space. 
                                   <ul>
                                       <li>To represent those positions, select two variables to plot as X and Y coordinates.</li>
                                   </ul>"),
-                                  HTML("</li></ul></div>")
-                           ) # end column
-                         ), # end fluidrow,
-                         fluidRow(
-                           column(10, align="center",
-                                  sliderInput("node.size", "Node size", min=1, max=6, value=3),
-                                  br(),
-                                  uiOutput("frag.graph.viz.download.button"),
-                                  imageOutput("frag.graph.viz.plot", height = "800px", width= "100%")
-                           ) #end column
-                         ) # end fluidrow
-                ), #end tabPanel                                          
-                                          tabPanel("Spatial units cohesion analysis", # COHESION ANALYSIS ----
-                                               tabsetPanel(id="cohesion", 
-                                                 tabPanel("Measurements", # Measurements ----
-                                                   fluidRow(
-                                                   column(10, align="center",
-                                                   uiOutput("rubish.text"),
-                                                   ) # end column
-                                                   ), #end fluidrow
-                                                   HTML("<div align=left><h1>Weighting options</h1></div>"), # .. weighting options----
-                                                   fluidRow(
-                                                     column(2, uiOutput("morpho.selector")),
-                                                     column(2, uiOutput("x.selector")),
-                                                     column(2, uiOutput("y.selector")),
-                                                     column(2, uiOutput("z.selector")),
-                                                   ), #end fluidrow
-                                                   fluidRow(
-                                                   uiOutput("weightingWarning"),
-                                                   br(),
-                                                   column(10, align="center",
-                                                   HTML(
-                                                  "<div style=width:40%;, align=left>
+                                                                         HTML("</li></ul></div>")
+                                                                  ) # end column
+                                                                ), # end fluidrow,
+                                                                fluidRow(
+                                                                  column(10, align="center",
+                                                                         sliderInput("node.size", "Node size", min=1, max=6, value=3),
+                                                                         br(),
+                                                                         uiOutput("frag.graph.viz.download.button"),
+                                                                         imageOutput("frag.graph.viz.plot", height = "800px", width= "100%")
+                                                                  ) #end column
+                                                                ) # end fluidrow
+                                                       ), #end tabPanel                                          
+                                                       tabPanel("Spatial units cohesion analysis", # COHESION ANALYSIS ----
+                                                                tabsetPanel(id="cohesion", 
+                                                                            tabPanel("Cohesion measurements", # Cohesion Measurements ----
+                                                                                     fluidRow(
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div align=left><h1>Cohesion measurement</h1></div>"), # .. weighting options----
+                                                                                              HTML("<div  style=width:40%;, align=left>"),
+                                                                                              HTML("
+                                                            <h2>Presentation</h2>
+                                                            <p>
+                                                            
+                                                              The fragmentation graph can be studied in three ways:
+                                                              <ul>
+                                                                <li> <b>Totally</b>, without subdivision. Possible output:  <i>global cohesion value</i>.</li>
+                                                                <li> By <b>spatial unit</b>: select a variable in the 'Subset by' drop-down list.  Possible outputs:  <i>cohesion value by spatial unit</i>.</li>
+                                                                <li> By <b>pair of spatial units</b>: select a variable in the 'Spatial variable' drop-down list.  Possible outputs:  <i>pairwise cohesion values</i>, <i>spatial units ranking</i>, <i>anomaly detection</i>.</li>
+                                                              </ul>
+                                                            </p>
+                                                            </div>
+                                                              ")
+                                                                                       ) # end column
+                                                                                     ), #end fluidrow
+                                                                                     HTML("<div align=left><h2>Weighting options</h2></div>"), # .. weighting options----
+                                                                                     fluidRow(
+                                                                                       column(2, uiOutput("morpho.selector")),
+                                                                                       column(2, uiOutput("x.selector")),
+                                                                                       column(2, uiOutput("y.selector")),
+                                                                                       column(2, uiOutput("z.selector")),
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       uiOutput("weightingWarning"),
+                                                                                       br(),
+                                                                                       column(10, align="center",
+                                                                                              HTML(
+                                                                                                "<div style=width:40%;, align=left>
                                                    <p>Use the <b>morphometry</b> variable to include any sort of morpho-metrical information about the objects in the computation (e.g. length, surface, volume, weight). Use at least two <b>coordinates</b> to account for physical distances between objects findplace (whatever the unit: metre, centimetre, inch, etc.). See <a href=https://doi.org/10.4324/9781003350026-1 target=_blank>Plutniak <i>et al.</i> 2023</a> for details.</p>
                                                    <p>Note that the weighting options are <b>not</b> supported: in the absence of at least two spatial units, and by the simulation functions (in the 'Assemblage formation simulations' tab). In these cases, cohesion values are computed only based on the topology of the connection relationships.</p>
                                                   </div>",
-                                                   ), #end HTML
-                                                   ), #end column
-                                                   ), # end fluidrow
-                                                   fluidRow(
-                                                   uiOutput("stats.title"),
-                                                   column(12, align="center",
-                                                   DT::DTOutput("resultsTab",  width="90%"), 
-                                                   ), # end column
-                                                   column(10, align="left",
-                                                   HTML("
+                                                                                              ), #end HTML
+                                                                                       ), #end column
+                                                                                     ), # end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Confidence ranking of spatial units by cohesion"), # .. ranking ----
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div  style=width:40%;, align=left> 
+                                                              Considering the series of spatial units <b>pairs</b>, the individual units are ranked based on the number of pairs where they have the higher cohesion value. Higher values suggest relatively better defined and reliable units in the series:
+                                                              </div>"),
+                                                                                              br(),
+                                                                                              tableOutput("unit.ranks")
+                                                                                       ), #end column
+                                                                                     ), #end fluidrow
+                                                                                     # Pairwise cohesion-----
+                                                                                     fluidRow(
+                                                                                       uiOutput("stats.title"),
+                                                                                       column(10, align="center",
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "left", title = "Interpretation of the cohesion and admixture values. The greyscale indicates the cohesion values and the straight and saw-toothed lines represent admixture. The results characterise the reliability of the distinction between two archaeological units and also suggest hypotheses about their formation process.",
+                                                                                             HTML("<img width='33%' src=www/values-interpretation.png>")), #end span
+              HTML("<br><br>
+              <div style=width:40%; align=left>
+              Suggested formation hypotheses:
+              <ol>
+                 <li> general uncertainty</li>
+                 <li> transport of fragments within one initial unit </li>
+                 <li> transport from one certain unit </li>
+                 <li> transport between two certain units</li>
+              </ol>
+              </div>
+              ")
+                                                                                       ), # end column
+                                                                                       column(10, align="left",
+                                                                                             br(),
+                                                                                              DT::DTOutput("resultsTab", width="100%"),
+                                                                                              HTML("
                                                         <ul>
                                                           <li><b>N groups</b>: number of connected sets of fragments.</li>   
                                                           <li><b>Fragments balance</b>: considering only the fragments with connection relationships within their spatial unit, the proportion of fragments in the spatial unit whose label comes first alphanumerically.</li>   
@@ -239,25 +285,107 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                           <li><b>Admixture</b>: for a pair of spatial units 'A' and 'B', admixture is equal to <i>1 - (cohesion A + cohesion B)</i>.</li>
                                                         </ul>
                                                         "),
-                                                   ), # end column
-                                                   column(10, align="center",
-                                                          downloadButton("download.measurements.tab", "Download table"),
-                                                          ) #end column
-                                                   ), #end fluirow
-                                                  fluidRow(
-                                                  h1("Ranking of spatial units by cohesion"), # .. ranking ----
-                                                  column(10, align="center",
-                                                         HTML("<div  style=width:40%;, align=left> 
-                                                              Considering the series of spatial units pairs, the individual units are ranked based on the number of pairs where they have the higher cohesion value. Higher values suggest relatively better defined and reliable units in the series:
-                                                              </div>"),
-                                                         br(),
-                                                         tableOutput("unit.ranks")
-                                                   ), #end column
-                                                   ), #end fluirow
-                                                   fluidRow(
-                                                   h1("Anomaly detection in the spatial unit series"), # .. dissimilarity ----
-                                                   column(10, align="center",
-                                                   HTML("<div  style=width:40%;, align=left> 
+                                                                                       ), # end column
+                                                                                       column(10, align="center",
+                                                                                              downloadButton("download.measurements.tab", "Download table"), 
+                                                                                              br(),br()
+                                                                                       ) #end column
+                                                                                     ), #end fluidrow
+                                                                            ), #end tabpanel 
+                                                                            tabPanel("Robustness analysis", # Robustness ----
+                                                                                     fluidRow(
+                                                                                       h1("Robustness analysis"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div  style=width:40%;, align=left>"),
+                                                                                              HTML("
+                                                            <h2>Presentation</h2>
+                                                            <h3>Question and method</h3>
+                                                            <p>
+                                                              "),
+                                                                                              uiOutput("robustness.txt"),
+                                                                                              HTML("
+                                                              However, this result is certainly based on incomplete archaeological information. How robust it is to missing observations? Here, the robustness of cohesion measurements is evaluated by examining their variation when different proportion  of connection relationships are removed from the fragmentation graph. To do so, use the 'range' and 'steps' value to define a series of missing observations percentages to evaluate and 'run' the computation.
+                                                            </p>
+                                                            <p>
+                                                              To make the computation reproducible, set a numerical value to use as a 'seed' for the random number generator. 
+                                                            </p>
+                                                            <h2>Results interpretation</h2>
+                                                            <h3>General examination</h3>
+                                                            <p>
+                          Do the two distributions overlap from a given percentage of removed connection relationships? 
+                          <ul>
+                            <li><b>No</b>, suggesting a robust ranking of the cohesion measures results.</li>
+                            <li><b>Yes</b>, suggesting less reliable cohesion measurements.</li>
+                          </ul>
+                          <i>Method: Compare the <font color=Purple>purple</font> and <font color=YellowGreen>green</font> results on the boxplot and density curves plot.</i>
+                          </p>
+                          
+                          <h3>Detailed examination</h3>
+                          <p>
+                          Do increasing the percentage of non observed connection relationships lead to:
+                          <ul>
+                            <li><b>Increased</b> or <b>reduced</b> cohesion differences from a paricular percentage in the series. This value offers a quantitative evaluation of the cohesion measure robustness.</li>
+                            <li> <b>No significant difference</b>, suggesting an overall robust and reliable cohesion measure.</li>
+                          </ul>
+                          <i>Method: Compare the initial measured cohesion values (red lines) and the generated values in the boxplots and the density curve plot.</i>
+                                                              
+                                                            </p>      
+                                                           </div>")
+                                                                                       ) # end column,
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Parameters"), # .. parameters ----
+                                                                                       column(2,
+                                                                                              sliderInput("robustnessRange",
+                                                                                                          label = "Missing observation range (%)",
+                                                                                                          min = 0, max=50,
+                                                                                                          value = c(0, 25),
+                                                                                                          step = 1)),
+                                                                                       column(1,
+                                                                                              sliderInput("robustnessStep",
+                                                                                                          label = "Step (%)",
+                                                                                                          min = 1, max=10,
+                                                                                                          value = 5,
+                                                                                                          step = 1)),
+                                                                                       column(1,
+                                                                                              numericInput("robustnessReplications",
+                                                                                                           label = "Replications",
+                                                                                                           min=30, max=1000,
+                                                                                                           value = 60)),
+                                                                                       column(1,
+                                                                                              numericInput("robustnessSeed", "Seed", value=NULL, min=1, max=1000, step=1),
+                                                                                       ),
+                                                                                       column(1,
+                                                                                              actionButton("goRobustness", "Run"),
+                                                                                              style="padding:27px;")  #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Results"), # .. results ----
+                                                                                       column(5, align="left",
+                                                                                              uiOutput("robustnessText")),
+                                                                                       column(1, align="left",
+                                                                                              uiOutput("robustness.res.download.button")
+                                                                                       ) #end column
+                                                                                     ), # end fluidrow
+                                                                                     fluidRow(
+                                                                                       column(12, align="center",
+                                                                                              br(),
+                                                                                              imageOutput("robustness.boxplot", height = "500px"),
+                                                                                              br(),
+                                                                                              uiOutput("robustness.boxplot.download.button"),
+                                                                                              br(),br(),
+                                                                                              imageOutput("robustness.densplot", height = "700px"),
+                                                                                              br(),
+                                                                                              uiOutput("robustness.densplot.download.button"),
+                                                                                              br()
+                                                                                       ) #end column
+                                                                                     ) # end fluidrow
+                                                                            ), #end tabPanel
+                                                                            tabPanel("Anomaly detection", # Anomaly detection ----
+                                                                                     fluidRow(
+                                                                                       h1("Anomaly detection in the spatial unit series"), # .. dissimilarity ----
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div  style=width:40%;, align=left> 
                                                    <h2>Method</h2>
                                                    <p> Let us assume that:
                                                    <ul>
@@ -297,20 +425,20 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                         <ul>
                                                          <li>
                                                         "),
-                                                               span(`data-toggle` = "tooltip", `data-placement` = "left", title = " The cophenetic distance between two observations that have been clustered is defined to be the intergroup dissimilarity at which the two observations are first combined into a single cluster. A dendrogram is an appropriate summary of some data if the correlation between the original distances and the cophenetic distances is high. Click for more information.",
-                                                          HTML("<a href=https://en.wikipedia.org/wiki/Cophenetic_correlation target=_blank>Cophenetic correlation</a>")
-                                                               ), #end span
-                                                          HTML(": a quality measure regarding the 'observed refitting data' dendrogram   (correlation between the observed dissimilarity and the dendrogram cophenetic distances). Values range between -1 to 1, with near 0 values meaning low quality.</li>
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "left", title = " The cophenetic distance between two observations that have been clustered is defined to be the intergroup dissimilarity at which the two observations are first combined into a single cluster. A dendrogram is an appropriate summary of some data if the correlation between the original distances and the cophenetic distances is high. Click for more information.",
+                                                                                                   HTML("<a href=https://en.wikipedia.org/wiki/Cophenetic_correlation target=_blank>Cophenetic correlation</a>")
+                                                                                              ), #end span
+                                                                                              HTML(": a quality measure regarding the 'observed refitting data' dendrogram   (correlation between the observed dissimilarity and the dendrogram cophenetic distances). Values range between -1 to 1, with near 0 values meaning low quality.</li>
                                                           <li>"),
-                                                   span(`data-toggle` = "tooltip", `data-placement` = "left", title = "Entanglement measures how well the labels of two dendrograms are aligned, from 0 (fully aligned labels) to 1 (fully mismatched labels). It is computed by numbering the labels (1 to the total number of labels) of each dendrogram, and then computing the L-norm distance between these two vectors. Click for more information.",
-                                                          HTML("<a href=https://cran.r-project.org/web/packages/dendextend/vignettes/dendextend.html#tanglegram target=_blank>Entanglement</a>")
-                                                        ),#end span 
-                                                          HTML(": Values range between 1 (full entanglement) and 0 (no entanglement).</li>
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "left", title = "Entanglement measures how well the labels of two dendrograms are aligned, from 0 (fully aligned labels) to 1 (fully mismatched labels). It is computed by numbering the labels (1 to the total number of labels) of each dendrogram, and then computing the L-norm distance between these two vectors. Click for more information.",
+                                                                                                   HTML("<a href=https://cran.r-project.org/web/packages/dendextend/vignettes/dendextend.html#tanglegram target=_blank>Entanglement</a>")
+                                                                                              ),#end span 
+                                                                                              HTML(": Values range between 1 (full entanglement) and 0 (no entanglement).</li>
                                                           <li>"),
-                                                               span(`data-toggle` = "tooltip", `data-placement` = "left", title = " Baker's Gamma index is defined as the rank correlation between the stages at which pairs of objects combine in each of the two trees.",
-                                                                    HTML("<a href=https://search.r-project.org/CRAN/refmans/dendextend/html/cor_bakers_gamma.html target=_blank>Baker's Gamma</a>")
-                                                               ), #end span
-                                                               HTML(": a measure of similarity between the expected and the observed dendrograms. Values range between -1 to 1, with near 0 values meaning that the two dendrograms are not statistically similar. 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "left", title = " Baker's Gamma index is defined as the rank correlation between the stages at which pairs of objects combine in each of the two trees.",
+                                                                                                   HTML("<a href=https://search.r-project.org/CRAN/refmans/dendextend/html/cor_bakers_gamma.html target=_blank>Baker's Gamma</a>")
+                                                                                              ), #end span
+                                                                                              HTML(": a measure of similarity between the expected and the observed dendrograms. Values range between -1 to 1, with near 0 values meaning that the two dendrograms are not statistically similar. 
                                                           </li>
                                                           </ul>
                                                           </li>
@@ -318,126 +446,37 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                   </p>
                                                   <h2>Results</h2>
                                                   </div> "),
-                                                   h3("Dissimilarity matrix"),
-                                                   checkboxInput("normalise.diss", "Normalise", value = FALSE),
-                                                   tableOutput("dissimilarityTab"),
-                                                   downloadButton("download.dissimilarityTab", "Download table"),
-                                                   h3("Clustering"),
-                                                   DT::DTOutput("clustering.stats"), 
-                                                   br(),
-                                                   uiOutput("admix.clustering.selector"),
-                                                   br(),
-                                                   imageOutput("tanglegram.plot",  width= "100%", height = "600px"),
-                                                   br(),
-                                                   uiOutput("tanglegram.download.button"),
-                                                   br(), br()
-                                                   ) # end column
-                                                   ) #end fluidrow
-                                          ), #end tabPanel
-                                          tabPanel("Cohesion robustness analysis", # Robustness ----
-                                                   fluidRow(
-                                                     h1("Robustness analysis"),
-                                                     column(10, align="center",
-                                                            HTML("<div  style=width:40%;, align=left>"),
-                                                            HTML("
-                                                            <h2>Presentation</h2>
-                                                            <h3>Question and method</h3>
-                                                            <p>
-                                                              "),
-                                                            uiOutput("robustness.txt"),
-                                                            HTML("
-                                                              However, this result is certainly based on incomplete archaeological information. How robust it is to missing observations? Here, the robustness of cohesion measurements is evaluated by examining their variation when different proportion  of connection relationships are removed from the fragmentation graph. To do so, use the 'range' and 'steps' value to define a series of missing observations percentages to evaluate and 'run' the computation.
-                                                            </p>
-                                                            <p>
-                                                              To make the computation reproducible, set a numerical value to use as a 'seed' for the random number generator. 
-                                                            </p>
-                                                            <h2>Results interpretation</h2>
-                                                            <h3>General examination</h3>
-                                                            <p>
-                          Do the two distributions overlap from a given percentage of removed connection relationships? 
-                          <ul>
-                            <li><b>No</b>, suggesting a robust ranking of the cohesion measures results.</li>
-                            <li><b>Yes</b>, suggesting less reliable cohesion measurements.</li>
-                          </ul>
-                          <i>Method: Compare the <font color=Purple>purple</font> and <font color=YellowGreen>green</font> results on the boxplot and density curves plot.</i>
-                          </p>
-                          
-                          <h3>Detailed examination</h3>
-                          <p>
-                          Do increasing the percentage of non observed connection relationships lead to:
-                          <ul>
-                            <li><b>Increased</b> or <b>reduced</b> cohesion differences from a paricular percentage in the series. This value offers a quantitative evaluation of the cohesion measure robustness.</li>
-                            <li> <b>No significant difference</b>, suggesting an overall robust and reliable cohesion measure.</li>
-                          </ul>
-                          <i>Method: Compare the initial measured cohesion values (red lines) and the generated values in the boxplots and the density curve plot.</i>
-                                                              
-                                                            </p>      
-                                                           </div>")
-                                                     ) # end column,
-                                                   ), #end fluidrow
-                                                   fluidRow(
-                                                     h1("Parameters"), # .. parameters ----
-                                                     column(2,
-                                                            sliderInput("robustnessRange",
-                                                                        label = "Missing observation range (%)",
-                                                                        min = 0, max=50,
-                                                                        value = c(0, 25),
-                                                                        step = 1)),
-                                                     column(1,
-                                                            sliderInput("robustnessStep",
-                                                                        label = "Step (%)",
-                                                                        min = 1, max=10,
-                                                                        value = 5,
-                                                                        step = 1)),
-                                                     column(1,
-                                                            numericInput("robustnessReplications",
-                                                                         label = "Replications",
-                                                                         min=30, max=1000,
-                                                                         value = 60)),
-                                                     column(1,
-                                                            numericInput("robustnessSeed", "Seed", value=NULL, min=1, max=1000, step=1),
-                                                            ),
-                                                     column(1,
-                                                            actionButton("goRobustness", "Run"),
-                                                            style="padding:27px;")  #end column
-                                                   ), #end fluidrow
-                                                   fluidRow(
-                                                     h1("Results"), # .. results ----
-                                                     column(5, align="left",
-                                                            uiOutput("robustnessText")),
-                                                     column(1, align="left",
-                                                            uiOutput("robustness.res.download.button")
-                                                            ) #end column
-                                                   ), # end fluidrow
-                                                   fluidRow(
-                                                     column(12, align="center",
-                                                            br(),
-                                                            imageOutput("robustness.boxplot", height = "500px"),
-                                                            br(),
-                                                            uiOutput("robustness.boxplot.download.button"),
-                                                            br(),br(),
-                                                            imageOutput("robustness.densplot", height = "700px"),
-                                                            br(),
-                                                            uiOutput("robustness.densplot.download.button"),
-                                                            br()
-                                                            ) #end column
-                                                   ) # end fluidrow
-                                          ), #end tabPanel
-                                        ), #end tabSetpanel
-                                          ), #end tabPanel
-                                          tabPanel("Spatial units optimisation", # SPATIAL UNITS OPTIMISATION ----
-                                                   fluidRow(
-                                                     h1("Explore spatial units merging"),
-                                                     column(10, align="center",
-                                                            HTML("<div  style=width:40%;, align=left>"),
-                                                            HTML("
+                                                                                              h3("Dissimilarity matrix"),
+                                                                                              checkboxInput("normalise.diss", "Normalise", value = FALSE),
+                                                                                              tableOutput("dissimilarityTab"),
+                                                                                              downloadButton("download.dissimilarityTab", "Download table"),
+                                                                                              h3("Clustering"),
+                                                                                              DT::DTOutput("clustering.stats"), 
+                                                                                              br(),
+                                                                                              uiOutput("admix.clustering.selector"),
+                                                                                              br(),
+                                                                                              imageOutput("tanglegram.plot",  width= "100%", height = "600px"),
+                                                                                              br(),
+                                                                                              uiOutput("tanglegram.download.button"),
+                                                                                              br(), br()
+                                                                                       ) # end column
+                                                                                     ) #end fluidrow
+                                                                            ) #end tabPanel
+                                                                ) #end tabSetpanel
+                                                       ), #end tabPanel
+                                                       tabPanel("Spatial units optimisation", # SPATIAL UNITS OPTIMISATION ----
+                                                                fluidRow(
+                                                                  h1("Explore spatial units merging"),
+                                                                  column(10, align="center",
+                                                                         HTML("<div  style=width:40%;, align=left>"),
+                                                                         HTML("
                                                             <h2>Presentation</h2>
                                                             <p>
-                                                                 It happens that archaeological spatial units (e.g.  stratigraphic layers) observed on the field reveal to be merged during post-excavation analysis. But which ones? <i>archeofrag.gui</i> helps you to determine merging solutions that result in more balanced spatial units series. Here 'balanced' refers to the distribution of archaeological information (i.e. refits number and topology) in the series of spatial units to support their individual archaeological relevance</p>
+                                                                 It happens that archaeological spatial units (e.g.  stratigraphic layers) observed on the field reveal to be merged during post-excavation analysis. But which ones? <i>archeofrag.gui</i> helps you to determine merging solutions that result in more balanced spatial units series. Here 'balanced' refers to the distribution of archaeological information (i.e. refits number and topology) in the series of spatial units to support their individual archaeological relevance.</p>
                                                                  <p> An ideal situation, where equal information is known about a series of spatial units would result in pairwise cohesion values = 0.5 and admixture = 0. In such a case, for every pair of units, the <b>difference</b> between the two cohesion values would be 0. Consequently, looking for spatial divisions minimising the difference between pairs of cohesion values reveal archaeologically relevant merging solutions of spatial units. 
                                                                  </p>
                                                                  <p>
-                                                                 This tool 1) determines the series of possible spatial units merging, 2) generates the corresponding fragmentation graphs, 3) computes the cohesion value of each unit for all possible pairs of spatial units (as in the 'Measurements' tab), 4) summarises these values by measuring their median and <a href=https://en.wikipedia.org/wiki/Median_absolute_deviation target=_blank>median absolute deviation</a>.</p>
+                                                                 This tool 1) determines the series of possible spatial units merging, 2) generates the corresponding fragmentation graphs, 3) computes the cohesion value of each unit for all possible pairs of spatial units (as in the 'Spatial units cohesion analysis' tab), 4) summarises these values with median and <a href=https://en.wikipedia.org/wiki/Median_absolute_deviation target=_blank>median absolute deviation</a>.</p>
                                                                  <h2>Instructions</h2>
                                                                    <ul>
                                                                       <li>Select the spatial units to consider for possible merging. The maximum number of units is <b>limited to 8</b> (for more than 6 units, and depending on  graph size and the available computational power, the computation might take several minutes). Note that the merging of all selected spatial units are considered, regardless of their relative position (adjacent or not) in the archaeological space.</li>
@@ -448,24 +487,24 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                                  
  
                                                                  </div>")
-                                                     ), # end column,
-                                                     column(10, align="left",
-                                                            br(), br(), 
-                                                            uiOutput("optimisation.sp.ui"),
-                                                            HTML("Select up to 8 spatial units and run the computation:"),
-                                                            br(), br(),  
-                                                            actionButton("optimisationButton", "Run computation"), 
-                                                            br(),  
-                                                            h1("Results"),
-                                                            uiOutput("optimisationText"),
-                                                            br(),
-                                                            ), #end column
-                                                     column(10, align="center",
-                                                            DT::DTOutput("optimisationTab", width="90%"),
-                                                            downloadButton("optimisation.res.download", "as CSV")
-                                                     ),
-                                                     column(10, align="left",
-                                                            HTML("
+                                                                  ), # end column,
+                                                                  column(10, align="left",
+                                                                         br(), br(), 
+                                                                         uiOutput("optimisation.sp.ui"),
+                                                                         HTML("Select up to 8 spatial units and run the computation:"),
+                                                                         br(), br(),  
+                                                                         actionButton("optimisationButton", "Run computation"), 
+                                                                         br(),  
+                                                                         h1("Results"),
+                                                                         uiOutput("optimisationText"),
+                                                                         br(),
+                                                                  ), #end column
+                                                                  column(10, align="center",
+                                                                         DT::DTOutput("optimisationTab", width="90%"),
+                                                                         downloadButton("optimisation.res.download", "as CSV")
+                                                                  ),
+                                                                  column(10, align="left",
+                                                                         HTML("
                                                         <ul>
                                                           <li><b>Sp. unit</b>: spatial units. Merged spatial  units are associated with a '+' symbol.</li>                               
                                                           <li><b>Cohesion difference</b>: for a pair of spatial units, highest cohesion value - lowest cohesion value.</li>
@@ -473,27 +512,27 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                           <li><b>SD</b>: standard deviation.</li>
                                                         </ul>
                                                         "),
-                                                     ) #end column
-                                                   ), # end fluidrow
-                                                   fluidRow( # .. merge units -----
-                                                     h1(" Merge units"),
-                                                     column(12, align = "center",
-                                                            actionButton("mergeButton",
-                                                                         "Merge selected units"), 
-                                                            actionButton("resetMergeButton", "Reset"), 
-                                                           tags$style("table.dataTable {width:auto}"),
-                                                           DT::DTOutput("optimisation.sp.merge.ui", width="80%"),
-                                                           br(), br()
-                                                   ) # end column
-                                                   )#end fluidrow
-                                          ), #end tabPanel
-                                          tabPanel("Site formation simulation", # SITE FORMATION SIMULATION ---- 
-                                                   tabsetPanel(id="simul", 
-                                                   tabPanel("Introduction", # Introduction ----  
-                                                   fluidRow(
-                                                  h1("Introduction to the simulation of site and assemblage formation"),
-                                                   column(10,  align = "center",
-                                                            HTML("
+                                                                  ) #end column
+                                                                ), # end fluidrow
+                                                                fluidRow( # .. merge units -----
+                                                                          h1(" Merge units"),
+                                                                          column(12, align = "center",
+                                                                                 actionButton("mergeButton",
+                                                                                              "Merge selected units"), 
+                                                                                 actionButton("resetMergeButton", "Reset"), 
+                                                                                 tags$style("table.dataTable {width:auto}"),
+                                                                                 DT::DTOutput("optimisation.sp.merge.ui", width="80%"),
+                                                                                 br(), br()
+                                                                          ) # end column
+                                                                )#end fluidrow
+                                                       ), #end tabPanel
+                                                       tabPanel("Site formation simulation", # SITE FORMATION SIMULATION ---- 
+                                                                tabsetPanel(id="simul", 
+                                                                            tabPanel("Introduction", # Introduction ----  
+                                                                                     fluidRow(
+                                                                                       h1("Introduction to the simulation of site and assemblage formation"),
+                                                                                       column(10,  align = "center",
+                                                                                              HTML("
                                                             <div align=center>
                                                             <img width='40%' src=www/timeline-simulation.png><br>
                                                             </div>
@@ -558,12 +597,12 @@ ui <- shinyUI(fluidPage(  # UI ----
                     </tbody>
                     </table>
                     </p><br>"),
-                    uiOutput("hypotheses6"),
-                    tags$style('div#hypotheses6:hover {
+                                                                                              uiOutput("hypotheses6"),
+                                                                                              tags$style('div#hypotheses6:hover {
                      transform: scale(2);
                      transform-origin: center center;
                     }'),                                      
-                    HTML("<h3>1. Number of deposition events</h3>
+                                                                                              HTML("<h3>1. Number of deposition events</h3>
                     <p>
                     Fragmentation graphs can be generated for two hypotheses regarding the number of deposition events involved in the formation of the considered pair of spatial units:
                     <ol type='1'>
@@ -581,39 +620,43 @@ ui <- shinyUI(fluidPage(  # UI ----
                     
                                                             <br><br>
                                                             </div>")
-                                                            ) #end column
-                                                   ) #end fluirow
-                                                   ), # end tabpanel
-                                                   tabPanel("Alteration -> Excavation", # Alteration > Excavation----  
-                                                            fluidRow(
-                                                              h1("From (a moment in) the Alteration phase to the Excavation event"),
-                                                              column(10,  align = "center",
-                                                                     HTML(
-                   "<div style=width:40%;, align=left>
-                    <h2>Presentation</h2>
+                                                                                       ) #end column
+                                                                                     ) #end fluirow
+                                                                            ), # end tabpanel
+                                                                            tabPanel("Alteration -> Excavation", # Alteration > Excavation----  
+                                                                                     fluidRow(
+                                                                                       h1("From (a moment in) the Alteration phase to the Excavation event"),
+                                                                                       column(10,  align = "center",
+                                                                                              HTML(
+                                                                                                "<div style=width:40%;, align=left>
+                    <h2>Presentation and warning</h2>
                     <p>
-                      This tool enables simulating the formation process of two spatial units. Its advantages includes:
+                      This tool enables simulating the formation process of an observed <b>pair</b> of spatial units under multiple conditions. However, <b>caution</b> is required when using its result for archaeological interpretation:
                       <ul>
-                        <li>Robustness: the parameters are based on observed evidence, no assumption is required.</li>
-                        <li>Fast computation: it can be run on a personal computer.</li>
+                        <li> This is an experimental tool under continuous development, updates can induce changes in the results. </li>
+                        <li> Moreover, consider that simulation results are diversely sensible to input parameters (cf. 'robustness' evaluation about cohesion measurements).</li>
+                        <li> This simulation only concerns the timespan from <i>a moment (undetermined) in the alteration phase</i> to the <i>excavation event</i>. Therefore, it does not cover the entire timespan from the initial <i>deposition event</i> to the <i>excavation event</i>, limiting its potential for archaeological interpretation.  </li>
+                        <li> Instead of using simulation results as evidence <i>supporting</i> an hypothesis, it is rather advised to  more cautiously use them for <i><b>excluding</b></i> hypotheses.</li>
                       </ul>
-                      However, it simulates what might have happen during the period of time spaning from a moment (undetermined) in the 'alteration phase' to the excavation event. (In other words, it does not cover not the assemblage's entire timespan from the deposition event to the excavation event.)
+                      </p>
+                      <p>
+                      However, this tool has the advantage of fast and easy execution, since it does not require accessing much computational power and can be run on a personal computer.
                     </p>
                     <h2>Instructions</h2>
                     <p>
                       <ul>
-                      <li>Select the pair of spatial units to compare in the sidebar menu.</li>
-                      <li>The parameters of the simulation are automatically filled with the values measured on the graph corresponding to the two spatial units chosen (number of objects, fragments balance, <a href=https://en.wikipedia.org/wiki/Planar_graph target=_blank>planarity</a>, etc.). However, those parameters can be edited to test other hypotheses. The final number of refitting relationships is not constrained.</li>
-                      <li>Optionally, set an percentage of 'Information loss' to simulate the non-observation of connection relationships or fragments, respectively.</li>
-                      <li> Set the number of simulated graphs to generate for each hypothesis, and click on the 'Run' button.</li>
+                      <li>Select the pair of spatial units to study in the left sidebar menu.</li>
+                      <li>The parameters of the simulation are automatically filled with the values measured on the graph for the two spatial units selected (number of objects, fragments balance, <a href=https://en.wikipedia.org/wiki/Planar_graph target=_blank>planarity</a>, etc.). However, those parameters can be edited to test other hypotheses. The final number of refitting relationships is not constrained.</li>
+                      <li>Optionally, set a percentage of 'Information loss' to simulate the non-observation of connection relationships and fragments, respectively.</li>
+                      <li> Set the number of simulated graphs to generate for each hypothesis ('replications') and click on the 'Run' button.</li>
                       </ul>
                     </p>
                     <h2>Results</h2>
                     <p>
                     The table below summarises the results for some parameters, indicating:
                    <ul>
-                     <li>whether the simulated values for H1 and H2 are significantly different (<a href=https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test target=_blank>Wilcoxon test</a>, 'H1 != H2?' and 'p.value' columns), and 
-                     <li>whether the observed value is lower / within / higher than  the interquartile range of values simulated for H1 and H2, respectively ('Obs. value/H1' and 'Obs. value/H2' columns).</li>
+                     <li><b>Columns 1 and 2</b>: whether the simulated values for H1 and H2 are significantly different (<a href=https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test target=_blank>Wilcoxon test</a>, 'H1 != H2?' and 'p.value' columns), and 
+                     <li><b>Columns 3 and 4</b>whether the observed value is lower / within / higher than  the interquartile range of values simulated for H1 and H2, respectively ('Obs. value/H1' and 'Obs. value/H2' columns).</li>
                      </ul>
                       Charts are generated to compare parameter values measured on the empirical fragmentation graph and on the artificial graphs: 
                       <ul>
@@ -623,190 +666,205 @@ ui <- shinyUI(fluidPage(  # UI ----
                       </p>
                     </p>
                  </div>") 
-                                                   ) # end column
-                                                   ), # end fluidrow
-                                                  fluidRow(column(5, 
-                                                                  h1("Model parameters set up"),
-                                                                  h2("Initial state"))
-                                                           ),
-                                                  fluidRow( # .. parameters ----
-                                                     column(2, 
-                                                        span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                              title = "Initial number of objects to create.",
-                                                            uiOutput("n.components")
-                                                        ) #end span
-                                                     ), #end column
-                                                     column(3, 
-                                                         span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                               title = "Estimated initial proportion of objects in the first (alphanumerically) spatial unit.",
-                                                            uiOutput("components.balance")
-                                                         ) #end span
-                                                     ) #end column
-                                                  ), #end fluidrow
-                                                  fluidRow(column(5, h2("Formation process"))),
-                                                  fluidRow(
-                                                    column(2, 
-                                                      span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                        title = "Whether generating or not only planar graphs. Activating this option makes the computation slower.",
-                                                           uiOutput("planar")
-                                                      ) #end span
-                                                    ), #end column
-                                                    column(3, 
-                                                      span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                                title = "Estimated proportion of fragments to generate in the first (alphanumerically) spatial unit, regardless of disturbance.",
-                                                           uiOutput("balance")
-                                                      ) #end span
-                                                    ), #end column
-                                                    column(3, 
-                                                      span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                                title = "Determine the probability of selecting largest sets of fragments (i.e. objects) when simulating the fragmentation process. Higher the value, more unequal the distribution of fragments between the objects.",
-                                                           uiOutput("aggreg.factor")
-                                                      ) #end span
-                                                    ), #end column
-                                                    column(2, 
-                                                      span(`data-toggle` = "tooltip", `data-placement` = "top",
-                                                            title = "Applying disturbance only to fragments from a specific spatial unit.",
-                                                           uiOutput("asymmetric")
-                                                      ) #end span
-                                                    ) #end column
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                    column(5, h2("Final state")),
-                                                    column(5, h2("Information loss")),
-                                                  ),
-                                                  fluidRow(
-                                                    column(2,
-                                                       span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                            title = "Final number of fragments.",
-                                                           uiOutput("n.final.fragments")
-                                                       ) #end span
-                                                    ), #end column
-                                                    column(3,
-                                                        span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                        title = "Final proportion of fragments moved from a spatial unit to the other.",
-                                                           uiOutput("disturbance")
-                                                        ) #end span
-                                                    ), #end column
-                                                  # ), #end fluidrow
-                                                  # fluidRow(
-                                                    column(3,
-                                                           span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                                title = "Proportion of relationships to remove from the final fragmentation graph, to reproduce any relevant reason not to archaeologically observe them. Isolated fragments are also removed.",
-                                                                sliderInput("edge.loss", "Connection loss (%)",
-                                                                            min = 0, max = 100, step = 1, 
-                                                                            value = 0, width = "100%")
-                                                           ) #end span
-                                                    ), #end column  
-                                                    column(3,
-                                                           span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                                title = "Proportion of fragments to remove from the final fragmentation graph, to reproduce any relevant reason  not to archaeologically observe them.",
-                                                                sliderInput("vertice.loss", "Fragments loss (%)",
-                                                                            min = 0, max= 100, step = 1, 
-                                                                            value = 0, width = "100%")
-                                                           ) #end span
-                                                    ), #end column
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                      h1("Computation set up"),
-                                                      column(1, 
-                                                             span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                                  title = "[30;1000].",
-                                                             numericInput("replications", "Replications",
-                                                                          60, min=30, max=1000, width = "100%"),
-                                                            ) #end span
-                                                      ), #end column
-                                                      column(1,
-                                                        span(`data-toggle` = "tooltip", `data-placement` = "bottom",
-                                                           title = "If non null, seed for pseudorandom number generation. Executions with the same seed return the same results.",
-                                                           numericInput("simulSeed", "Seed", value=NULL, min=1, max=1000, step=1, width = "100%"),
-                                                        ), #end span
-                                                      ), #end column
-                                                      # column(2, 
-                                                      #        uiOutput("parallelize.box"),
-                                                      #        style="padding:27px;"),
-                                                      column(1, actionButton("goButton", "Run"), style="padding:27px;")
-                                                  ), #end fluidrow
-                                                  fluidRow( # .. plots----
-                                                      h1("Results"),
-                                                      uiOutput("simul.graph.nr"),
-                                                      textOutput("n.objects"),
-                                                        column(10, align="center",
-                                                          tableOutput("summary.tab"))
-                                                  ), # end fluidrow 
-                                                  fluidRow(
-                                                    h2("Cohesion by spatial unit"),
-                                                    column(10, align="center",
-                                                           HTML("<div style=width:40%;, align=left><p>
-                                                                Comparing cohesion values is the main purpose of the TSAR method. Because cohesion is a complex measurement combining multiple aspects, it is likely to reveal differences between compared hypotheses useful for archaeological interpretation. For each hypothesis (top and bottom part of the chart), compare the cohesion values observed for each spatial unit on the empirical graph (<font color=Purple>purple</font> and <font color=YellowGreen>green</font> vertical bars) and the simulated values (<font color=Purple>purple</font> and <font color=YellowGreen>green</font> density curves and boxplots).
+                                                                                       ) # end column
+                                                                                     ), # end fluidrow
+                                                                                     fluidRow(column(5, 
+                                                                                                     h1("Model parameters set up"),
+                                                                                                     h2("Initial state"))
+                                                                                     ),
+                                                                                     fluidRow( # .. parameters ----
+                                                                                               column(2, 
+                                                                                                      span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                           title = "Initial number of objects to create.",
+                                                                                                           uiOutput("n.components")
+                                                                                                      ) #end span
+                                                                                               ), #end column
+                                                                                               column(3, 
+                                                                                                      span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                           title = "Estimated initial proportion of objects in the first (alphanumerically) spatial unit. Only applies to hypothesis 2.",
+                                                                                                           uiOutput("components.balance")
+                                                                                                      ) #end span
+                                                                                               ) #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(5, h2("Formation process"))),
+                                                                                     fluidRow(
+                                                                                       column(2, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Whether generating or not only planar graphs. Activating this option makes the computation slower.",
+                                                                                                   uiOutput("planar")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Estimated proportion of fragments to generate in the first (alphanumerically) spatial unit, regardless of disturbance.",
+                                                                                                   uiOutput("balance")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Determine the probability of selecting largest sets of fragments (i.e. objects) when simulating the fragmentation process. Higher the value, more unequal the distribution of fragments between the objects.",
+                                                                                                   uiOutput("aggreg.factor")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(2, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top",
+                                                                                                   title = "Applying disturbance only to fragments from a specific spatial unit.",
+                                                                                                   uiOutput("asymmetric")
+                                                                                              ) #end span
+                                                                                       ) #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       column(5, h2("Final state")),
+                                                                                       column(5, h2("Information loss")),
+                                                                                     ),
+                                                                                     fluidRow(
+                                                                                       column(2,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Final number of fragments.",
+                                                                                                   uiOutput("n.final.fragments")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Final proportion of fragments moved from a spatial unit to the other.",
+                                                                                                   uiOutput("disturbance")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Proportion of relationships to remove from the final fragmentation graph, to reproduce any relevant reason not to archaeologically observe them. Isolated fragments are also removed.",
+                                                                                                   sliderInput("edge.loss", "Connection loss (%)",
+                                                                                                               min = 0, max = 100, step = 1, 
+                                                                                                               value = 0, width = "100%")
+                                                                                              ) #end span
+                                                                                       ), #end column  
+                                                                                       column(3,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Proportion of fragments to remove from the final fragmentation graph, to reproduce any relevant reason  not to archaeologically observe them.",
+                                                                                                   sliderInput("vertice.loss", "Fragments loss (%)",
+                                                                                                               min = 0, max= 100, step = 1, 
+                                                                                                               value = 0, width = "100%")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       column(2,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Used only if the 'Constraint relationships' tickbox is enabled. Number of relationships in the final graph.",
+                                                                                                   uiOutput("n.final.edges")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "Used only if the 'Constraint relationships' tickbox is enabled. Proportion of tolerated additional relationships in the final graph.",
+                                                                                                   uiOutput("n.final.edges.tolerance")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3,
+                                                                                              checkboxInput("edge.constraint", "Constraint relationships"), style="padding-top:35px;"
+                                                                                              )#end colum
+                                                                                     ), # end fluidrow
+                                                                                     fluidRow(
+                                                                                       h1("Computation set up"),
+                                                                                       column(1, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "[30;1000].",
+                                                                                                   numericInput("replications", "Replications",
+                                                                                                                60, min=30, max=1000, width = "100%"),
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(1,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "bottom",
+                                                                                                   title = "If non null, seed for pseudorandom number generation. Executions with the same seed return the same results.",
+                                                                                                   numericInput("simulSeed", "Seed", value=NULL, min=1, max=1000, step=1, width = "100%"),
+                                                                                              ), #end span
+                                                                                       ), #end column
+                                                                                       # column(2, 
+                                                                                       #        uiOutput("parallelize.box"),
+                                                                                       #        style="padding:27px;"),
+                                                                                       column(1, actionButton("goButton", "Run"), style="padding:27px;")
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow( # .. plots----
+                                                                                               h1("Results"),
+                                                                                               uiOutput("simul.graph.nr"),
+                                                                                               textOutput("n.objects"),
+                                                                                               column(10, align="center",
+                                                                                                      tableOutput("summary.tab"))
+                                                                                     ), # end fluidrow 
+                                                                                     fluidRow(
+                                                                                       h2("Cohesion by spatial unit"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div style=width:40%;, align=left><p>
+                                                                Comparing cohesion values is the main purpose of the TSAR method. For each hypothesis (top: single deposition event, bottom: two deposition events), compare the cohesion values measured for each spatial unit on the observed graph (<font color=Purple>purple</font> and <font color=YellowGreen>green</font> vertical bars) and  density curves and boxplots summarising the simulated values (<font color=Purple>purple</font> and <font color=YellowGreen>green</font>).
                                                                 </p></div>")
-                                                           )),
-                                                  fluidRow(column(10,
-                                                                  imageOutput("test.simul.cohesion.plot", height = "400px", width= "100%")),
-                                                           column(1, uiOutput("cohesion.plot.download.button"),
-                                                                  style="padding-top:180px;")
-                                                           
-                                                  ), # end fluidrow
-                                                  fluidRow(
-                                                    h2("Admixture"),
-                                                    column(10, align="center",
-                                                           HTML("<div style=width:40%;, align=left><p>
+                                                                                       )),
+                                                                                     fluidRow(column(10,
+                                                                                                     imageOutput("test.simul.cohesion.plot", height = "400px", width= "100%")),
+                                                                                              column(1, uiOutput("cohesion.plot.download.button"),
+                                                                                                     style="padding-top:180px;")
+                                                                                              
+                                                                                     ), # end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Admixture"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div style=width:40%;, align=left><p>
                                                                 The admixture value summarises a pair of cohesion values. Less informative than the cohesion values, it is nevertheless simpler and convenient to examine. In this chart, the grey and light grey density curves corresponds to the admixture values generated for 1 and 2 initial spatial units, respectively.
                                                                 </p></div>")
-                                                    )),
-                                                  fluidRow(column(10,
-                                                                  imageOutput("test.simul.admixture.plot", height = "200px", width= "100%")),
-                                                           column(1, uiOutput("admixture.plot.download.button"),
-                                                                  style="padding-top:80px;")
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                    h2("Fragments balance"),
-                                                    column(10, align="center",
-                                                           HTML("<div style=width:40%;, align=left><p>
-                                                                Fragments balance, here, is a descriptive statistic simply defined as the proportion of fragments included in the first spatial unit, whatever their initial spatial unit (see code in 'R code' tab). Note that this definition differs from that of 'estimated' fragments balance value presented in the 'Measurements' tab  and used to set up the simulation. The rationale behind this is to test whether the empirical balance can be obtained in simulated results from a guessed estimated initial balance.
+                                                                                       )),
+                                                                                     fluidRow(column(10,
+                                                                                                     imageOutput("test.simul.admixture.plot", height = "200px", width= "100%")),
+                                                                                              column(1, uiOutput("admixture.plot.download.button"),
+                                                                                                     style="padding-top:80px;")
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Fragments balance"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div style=width:40%;, align=left><p>
+                                                                Fragments balance, here, is a descriptive statistic simply defined as the proportion of fragments included in the first spatial unit, whatever their initial spatial unit (see code in 'R code' tab). Note that this definition differs from that of 'estimated' fragments balance value presented in the 'Spatial unit cohesion analysis' tab  and used to set up the simulation. The rationale behind this is to test whether the empirical balance can be obtained in simulated results from a guessed estimated initial balance.
                                                                 </p></div>")
-                                                    )),
-                                                  fluidRow(column(10,
-                                                          imageOutput("test.simul.balance.plot", height = "200px", width= "100%")),
-                                                          column(1, uiOutput("balance.plot.download.button"),
-                                                                 style="padding-top:80px;")
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                    h2("Relationships count"),
-                                                    column(10, align="center",
-                                                           HTML("<div style=width:40%;, align=left><p>
-                                                                The number of connection relationships (edges of the graph) is not constrained in this use of the simulator. Consequently, the edge count variability can be used to compare the empirical and simulated fragmentation graphs.
+                                                                                       )),
+                                                                                     fluidRow(column(10,
+                                                                                                     imageOutput("test.simul.balance.plot", height = "200px", width= "100%")),
+                                                                                              column(1, uiOutput("balance.plot.download.button"),
+                                                                                                     style="padding-top:80px;")
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Relationships count"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div style=width:40%;, align=left><p>
+                                                                The number of connection relationships (graph edges) is not constrained in this use of the simulator. Consequently, the edge count variability can be used to compare the empirical and simulated fragmentation graphs. Note that the simulator tends to generate more relationships than there are in the graph under study. Consider using the 'Constraint relationships' option. 
                                                                 </p></div>")
-                                                    )),
-                                                  fluidRow(column(10,
-                                                           imageOutput("test.simul.edges.plot", height = "200px", width= "100%")),
-                                                           column(1, uiOutput("edges.plot.download.button"),
-                                                                  style="padding-top:80px;")
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                    uiOutput("test.simul.frag.block")
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                    uiOutput("test.simul.objects.block")
-                                                  ), #end fluidrow
-                                                  fluidRow(
-                                                    h2("Connection strength"),
-                                                    column(10, align="center",
-                                                           HTML("<div style=width:40%;, align=left><p>
+                                                                                       )),
+                                                                                     fluidRow(column(10,
+                                                                                                     imageOutput("test.simul.edges.plot", height = "200px", width= "100%")),
+                                                                                              column(1, uiOutput("edges.plot.download.button"),
+                                                                                                     style="padding-top:80px;")
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       uiOutput("test.simul.frag.block")
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       uiOutput("test.simul.objects.block")
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       h2("Connection strength"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("<div style=width:40%;, align=left><p>
                                                                 In the TSAR method, attributing values to the  connection relationships ('edge weighting'), to represent their 'strength', is a crucial step before computing cohesion. In this regard, three statistics are calculated on the edge weights of the simulated graphs to complement the exploration of the simulated results: their median, <a href=https://en.wikipedia.org/wiki/Median_absolute_deviation target=_blank>median absolute deviation</a>, and sum. When comparing results generated about different hypotheses, the distribution of these statistics can help distinguish between graphs mostly made of 'weak' or 'strong' connection relationships.
                                                                 </p></div>")
-                                                    )),
-                                                  fluidRow(column(10,
-                                                          imageOutput("test.simul.weights.plot", height = "600px", width= "100%")),
-                                                          column(1,  br(), br(), br(),
-                                                                 uiOutput("weights.plot.download.button"),
-                                                                                style="padding-top:230px;")
-                                                   ), #end fluidrow
-                                                  ), # end 'execution' tabPanel
-                                                  tabPanel("R code", # R code ----
-                                                           fluidRow(
-                                                                  h1("R code for the Alteration -> Excavation simulation"),
-                                                           column(10, align="center",
-                                                                  HTML("
+                                                                                       )),
+                                                                                     fluidRow(column(10,
+                                                                                                     imageOutput("test.simul.weights.plot", height = "600px", width= "100%")),
+                                                                                              column(1,  br(), br(), br(),
+                                                                                                     uiOutput("weights.plot.download.button"),
+                                                                                                     style="padding-top:230px;")
+                                                                                     ), #end fluidrow
+                                                                            ), # end 'execution' tabPanel
+                                                                            tabPanel("R code", # R code ----
+                                                                                     fluidRow(
+                                                                                       h1("R code for the Alteration -> Excavation simulation"),
+                                                                                       column(10, align="center",
+                                                                                              HTML("
                                                                   <div  style=width:40%;,  align=left>
                                                                   The following R code runs the 'Alteration to Excavation' simulation with the current settings and returns a series of values for the two hypotheses about the initial number of spatial units:
                                                           <ul>
@@ -816,27 +874,27 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                             <li>fragments balance</li>
                                                             <li>summary statstics about relationship weights (sum, median, and median absolute deviation)</li>
                                                                        </div>"),
-                                                                  br(),
-                                                                  HTML(paste("<div style=width:80%;, align=left>",
-                                                                             "<br><div style=\"font-family:Courier; font-size: small; width:100%;\", align=left>",
-                                                                             actionButton("r.code.copy.button", "Copy code to clipboard"),
-                                                                             br(),
-                                                                             br(),
-                                                                             htmlOutput("r.code"),
-                                                                             "</div>",
-                                                                             "</div>"
-                                                                  ) # end paste
-                                                                  )  # end HTML
-                                                           ) # end column
-                                                           ) #end fluidrow
-                                                  ), #end 'R code' tabPanel
-                                                  tabPanel("Deposition -> Excavation", # Deposition > Excavation----
-                                                           fluidRow( 
-                                                                     h1("From the Deposition event to the Excavation event"),
-                                                                     column(10, 
-                                                                            HTML("<h2>Introduction to <i>openMOLE</i>'s HD Origin Space Exploration method</h2>")),
-                                                                     column(10, align="center",
-                                                                     HTML("
+                                                                                              br(),
+                                                                                              HTML(paste("<div style=width:80%;, align=left>",
+                                                                                                         "<br><div style=\"font-family:Courier; font-size: small; width:100%;\", align=left>",
+                                                                                                         actionButton("r.code.copy.button", "Copy code to clipboard"),
+                                                                                                         br(),
+                                                                                                         br(),
+                                                                                                         htmlOutput("r.code"),
+                                                                                                         "</div>",
+                                                                                                         "</div>"
+                                                                                              ) # end paste
+                                                                                              )  # end HTML
+                                                                                       ) # end column
+                                                                                     ) #end fluidrow
+                                                                            ), #end 'R code' tabPanel
+                                                                            tabPanel("Deposition -> Excavation", # Deposition > Excavation----
+                                                                                     fluidRow( 
+                                                                                       h1("From the Deposition event to the Excavation event"),
+                                                                                       column(10, 
+                                                                                              HTML("<h2>Introduction to <i>openMOLE</i>'s HD Origin Space Exploration method</h2>")),
+                                                                                       column(10, align="center",
+                                                                                              HTML("
                                                                           <div  style=width:40%;, align=left>
                                                                           <h3>The problem</h3>
                                                                           <p>
@@ -864,179 +922,179 @@ ui <- shinyUI(fluidPage(  # UI ----
                                                                             </ol>
                                                                           </div>
                                                                           "),
-                                                                     ), #end column
-                                                           ), #end fluid row
-                                                           fluidRow(
-                                                                     column(10, # .. exploration var. ----
-                                                                     h2("Origin variables: ranges of values to explore"), 
-                                                                     h3("Initial state"),
-                                                           ), #end  column
-                                                  ), #end fluid row
-                                                                     fluidRow(
-                                                                       column(2, selectInput("OM.layerNumber.val", "Initial number of spatial units", choices = c("1, 2", "1", "2")),
-                                                                       h4("Initial objects count:"),
-                                                                              ),
-                                                                     ),
-                                                                     fluidRow(
-                                                                       column(1, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Minimal value for the range of values to explore about the number of initially non-fragmented objects to generate. By default: 50% of observed objects count.",
-                                                                              uiOutput("OM.objectsNumber.min.ui")
-                                                                              ) #end span
-                                                                              ),
-                                                                       column(1, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Maximal value for the range of values to explore about the number of initially non-fragmented objects to generate. By default: objects count * 10.",
-                                                                              uiOutput("OM.objectsNumber.max.ui")
-                                                                              ) #end span
-                                                                              ),
-                                                                       column(3,
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore regarding the proportion of objects in the first (alphanumerically) spatial unit, regardless of disturbance. By default: observed value +/- 0.1. Only applies if the initial number of spatial units = 2.",
-                                                                                   uiOutput("OM.objectsBalance.val.ui")
-                                                                                   ) #end span
-                                                                             ), #end column
-                                                                     ), #end fluidrow
-                                                  fluidRow(column(10, h3("Formation process"))),
-                                                  fluidRow(column(2, h4("Total fragments count")),
-                                                           column(10, h4("Fragments deletion"))
-                                                  ), #end fluidrow
-                                                                     fluidRow(
-                                                                       column(1, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Minimal value for the range of values to explore regarding the number of fragments to generate in total (including those not archaeologically observed). By default: observed fragment count.",
-                                                                                   uiOutput("OM.fragmentsNumber.min.ui")
-                                                                                ) #end span
-                                                                               ), #end column
-                                                                       column(1, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Maximal value for the range of values to explore regarding the number of fragments to generate in total (including those not archaeologically observed). By default: observed fragment count * 100.",
-                                                                              uiOutput("OM.fragmentsNumber.max.ui")
-                                                                              ) #end span
-                                                                              ),      
-                                                                       column(2, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top",
-                                                                                   title = "Whether or not to try to preserve the fragments balance (i.e. proportion of fragments in each spatial units) when removing fragments to reach the targeted final fragment count. By default: active.",
-                                                                                   selectInput("OM.preserveFragmentsBalance.val", "Preserve fragments balance", choices = c("true", "false", "true, false"), selected = "true", width = "100%")
-                                                                              ) # end span
-                                                                       ), #end column                                                                     
-                                                                       column(2,
-                                                                       span(`data-toggle` = "tooltip", `data-placement` = "top",
-                                                                            title = "Whether or not to try to preserve the object count (i.e. sets of connected fragments) when removing fragments to reach the targeted final fragment count.",
-                                                                            selectInput("OM.preserveObjectsNumber.val", "Preserve objects number", choices = c("true", "false", "true, false"), selected = "false", width = "100%")
-                                                                       ) # end span
-                                                                     ), #end column
-                                                                      column(2,
-                                                                             span(`data-toggle` = "tooltip", `data-placement` = "top",
-                                                                                  title = "Whether or not to try to preserve the proportion of connection relationships between spatial units when removing fragments to reach the targeted final fragment count.",
-                                                                                  selectInput("OM.preserveInterUnitsConnection.val", "Preserve inter-units connection %", choices = c("true", "false", "true, false"), selected = "true", width = "100%")
-                                                                             ) # end span
-                                                                      ), #end column
-                                                                    ), #end fluidrow
-                                                                    fluidRow(column(4, h4("Graph topology"))),
-                                                                    fluidRow(
-                                                                       column(2, 
-                                                                              selectInput("OM.planarGraphsOnly.val", "Generate only planar graphs", choices = c("true", "false", "true, false"), selected = "true, false")),
-                                                                       column(3, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore for aggregation. Higher values increase the likelihood that the biggest sets of fragments are selected when adding fragments or connections during the creation of the graph. By default: 0, assuming similar fragmentation patterns for all objects.",
-                                                                              uiOutput("OM.aggregFactor.val.ui")
-                                                                              ) #end span
-                                                                              ) # end column
-                                                                     ), #end fluidrow
-                                                                    fluidRow(column(4, h4("Inter-units perturbation"))),
-                                                                    fluidRow(
-                                                                       column(2, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Parameters to explore for the direction of transport between spatial units.",
-                                                                              uiOutput("OM.asymmetric.selection")
-                                                                              ) #end span
-                                                                       ), # end column
-                                                                       column(3, 
-                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore regarding the proportion of fragments in the first (alphanumerically) spatial unit, regardless of disturbance. By default: observed value +/- 0.1.",
-                                                                              uiOutput("OM.fragmentsBalance.val.ui")
-                                                                              ) #end span
-                                                                              ), #end column
-                                                                      column(3,  
-                                                                             span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore for disturbance, i.e. the final proportion of fragments moved from a spatial unit to another. Highest admixture are generated for disturbance=0.5. By default: observed value +/- 0.1.",
-                                                                             uiOutput("OM.disturbance.val.ui")
-                                                                              ) #end span
-                                                                            ), #en column
-                                                                     ), #end fluidrow
-                                                  fluidRow(column(10, h3("Final state"))),
-                                                  fluidRow(column(3, uiOutput("OM.FinalfragmentsCount.sens.ui"))), 
-                                                  fluidRow(column(10, 
-                                                                  h2("Objective variables: archaeologically observed values")), # .. objective var. ----
-                                                           column(10, align="center",
-                                                                  HTML("
+                                                                                       ), #end column
+                                                                                     ), #end fluid row
+                                                                                     fluidRow(
+                                                                                       column(10, # .. exploration var. ----
+                                                                                              h2("Origin variables: ranges of values to explore"), 
+                                                                                              h3("Initial state"),
+                                                                                       ), #end  column
+                                                                                     ), #end fluid row
+                                                                                     fluidRow(
+                                                                                       column(2, selectInput("OM.layerNumber.val", "Initial number of spatial units", choices = c("1, 2", "1", "2")),
+                                                                                              h4("Initial objects count:"),
+                                                                                       ),
+                                                                                     ),
+                                                                                     fluidRow(
+                                                                                       column(1, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Minimal value for the range of values to explore about the number of initially non-fragmented objects to generate. By default: 50% of observed objects count.",
+                                                                                                   uiOutput("OM.objectsNumber.min.ui")
+                                                                                              ) #end span
+                                                                                       ),
+                                                                                       column(1, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Maximal value for the range of values to explore about the number of initially non-fragmented objects to generate. By default: objects count * 10.",
+                                                                                                   uiOutput("OM.objectsNumber.max.ui")
+                                                                                              ) #end span
+                                                                                       ),
+                                                                                       column(3,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore regarding the proportion of objects in the first (alphanumerically) spatial unit, regardless of disturbance. By default: observed value +/- 0.1. Only applies if the initial number of spatial units = 2.",
+                                                                                                   uiOutput("OM.objectsBalance.val.ui")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(10, h3("Formation process"))),
+                                                                                     fluidRow(column(2, h4("Total fragments count")),
+                                                                                              column(10, h4("Fragments deletion"))
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(
+                                                                                       column(1, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Minimal value for the range of values to explore regarding the number of fragments to generate in total (including those not archaeologically observed). By default: observed fragment count.",
+                                                                                                   uiOutput("OM.fragmentsNumber.min.ui")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(1, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Maximal value for the range of values to explore regarding the number of fragments to generate in total (including those not archaeologically observed). By default: observed fragment count * 100.",
+                                                                                                   uiOutput("OM.fragmentsNumber.max.ui")
+                                                                                              ) #end span
+                                                                                       ),      
+                                                                                       column(2, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top",
+                                                                                                   title = "Whether or not to try to preserve the fragments balance (i.e. proportion of fragments in each spatial units) when removing fragments to reach the targeted final fragment count. By default: active.",
+                                                                                                   selectInput("OM.preserveFragmentsBalance.val", "Preserve fragments balance", choices = c("true", "false", "true, false"), selected = "true", width = "100%")
+                                                                                              ) # end span
+                                                                                       ), #end column                                                                     
+                                                                                       column(2,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top",
+                                                                                                   title = "Whether or not to try to preserve the object count (i.e. sets of connected fragments) when removing fragments to reach the targeted final fragment count.",
+                                                                                                   selectInput("OM.preserveObjectsNumber.val", "Preserve objects number", choices = c("true", "false", "true, false"), selected = "false", width = "100%")
+                                                                                              ) # end span
+                                                                                       ), #end column
+                                                                                       column(2,
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top",
+                                                                                                   title = "Whether or not to try to preserve the proportion of connection relationships between spatial units when removing fragments to reach the targeted final fragment count.",
+                                                                                                   selectInput("OM.preserveInterUnitsConnection.val", "Preserve inter-units connection %", choices = c("true", "false", "true, false"), selected = "true", width = "100%")
+                                                                                              ) # end span
+                                                                                       ), #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(4, h4("Graph topology"))),
+                                                                                     fluidRow(
+                                                                                       column(2, 
+                                                                                              selectInput("OM.planarGraphsOnly.val", "Generate only planar graphs", choices = c("true", "false", "true, false"), selected = "true, false")),
+                                                                                       column(3, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore for aggregation. Higher values increase the likelihood that the biggest sets of fragments are selected when adding fragments or connections during the creation of the graph. By default: 0, assuming similar fragmentation patterns for all objects.",
+                                                                                                   uiOutput("OM.aggregFactor.val.ui")
+                                                                                              ) #end span
+                                                                                       ) # end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(4, h4("Inter-units perturbation"))),
+                                                                                     fluidRow(
+                                                                                       column(2, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Parameters to explore for the direction of transport between spatial units.",
+                                                                                                   uiOutput("OM.asymmetric.selection")
+                                                                                              ) #end span
+                                                                                       ), # end column
+                                                                                       column(3, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore regarding the proportion of fragments in the first (alphanumerically) spatial unit, regardless of disturbance. By default: observed value +/- 0.1.",
+                                                                                                   uiOutput("OM.fragmentsBalance.val.ui")
+                                                                                              ) #end span
+                                                                                       ), #end column
+                                                                                       column(3,  
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Range of values to explore for disturbance, i.e. the final proportion of fragments moved from a spatial unit to another. Highest admixture are generated for disturbance=0.5. By default: observed value +/- 0.1.",
+                                                                                                   uiOutput("OM.disturbance.val.ui")
+                                                                                              ) #end span
+                                                                                       ), #en column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(10, h3("Final state"))),
+                                                                                     fluidRow(column(3, uiOutput("OM.FinalfragmentsCount.sens.ui"))), 
+                                                                                     fluidRow(column(10, 
+                                                                                                     h2("Objective variables: archaeologically observed values")), # .. objective var. ----
+                                                                                              column(10, align="center",
+                                                                                                     HTML("
                                                                      <div  style=width:40%;, align=left>
                                                                     To define a variable as an objective tick its box. By default, the algorithm will search solutions that fit to the exact values. However, to accept surrounding values, use the corresponding slider to define a tolerance percentage.
                                                                      </div>")
-                                                           ), #end column
-                                                  ), #end fluidrow
-                                                  fluidRow(column(10, h3("Relevance of spatial units"))),
-                                                  fluidRow(
-                                                    column(2, checkboxInput("OM.cohesion1Out", "Cohesion spatial unit 1", value = TRUE), style="padding-top:35px;"),
-                                                    column(2, sliderInput("OM.cohesion1Out.sens", "+/- tolerance", value = 0.05, min = 0, max = 0.25, step = 0.01)),
-                                                     column(2, checkboxInput("OM.cohesion2Out", "Cohesion spatial unit 2", value = FALSE), style="padding-top:35px;"),
-                                                     column(2, sliderInput("OM.cohesion2Out.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01)),
-                                                     column(1, checkboxInput("OM.admixtureOut", "Admixture", value = TRUE), style="padding-top:35px;"),
-                                                     column(2, sliderInput("OM.admixtureOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.001))
-                                                     ),
-                                                   fluidRow(column(10, h3("Entities count"))),
-                                                   fluidRow(
-                                                     column(2, checkboxInput("OM.relationCountOut", "Connection count"), style="padding-top:35px;"),
-                                                     column(2, sliderInput("OM.relationCountOut.sens", "+/- tolerance (%)", value = 0, min = 0, max = 50, step = 1)),
-                                                     column(1, checkboxInput("OM.objectCountOut", "Object count", value = TRUE), style="padding-top:35px;"),
-                                                    column(2, 
-                                                           span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Using the final object count as a target value is a good way to get results similar to the archaeological observations. However, because constraining too much the value reduces drastically the accepted results in the HDOSE method, defining a loose constraint more likely generates useful results.",
-                                                           sliderInput("OM.objectCountOut.sens", "+/- tolerance (%)", value = 15, min = 0, max = 50, step = 1)),
-                                                   )#end span
-                                                     ),
-                                                  fluidRow(column(10, h3("Alteration processes"))),
-                                                   fluidRow(
-                                                    column(2, checkboxInput("OM.disturbanceOut", "Disturbance"), style="padding-top:35px;"),
-                                                    column(2, sliderInput("OM.disturbanceOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01)),
-                                                    column(2, checkboxInput("OM.aggregFactorOut", "Fragments aggregation"), style="padding-top:35px;"),
-                                                    column(2, sliderInput("OM.aggregFactorOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01))
-                                                    ), #end fluidrow
-                                                  fluidRow(column(10, h3("Distribution of the material in the two spatial units"))),
-                                                   fluidRow(
-                                                     column(2, checkboxInput("OM.objectsBalanceOut", "Objects balance"), style="padding-top:35px;"),
-                                                     column(2, sliderInput("OM.objectsBalanceOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01)),
-                                                     column(2, checkboxInput("OM.fragBalanceOut", "Fragments balance"), style="padding-top:35px;"),
-                                                     column(2, sliderInput("OM.fragBalanceOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01))
-                                                   ),
-                                                  # fluidRow(column(2, checkboxInput("OM.weightsumOut", "Relation weights sum")),
-                                                  #                 column(3, sliderInput("OM.weightsumOut.sens", "+/- tolerance (%)", value = 0, min = 0, max = 50, step = 1))),                                                  
-                                                  fluidRow(column(10, 
-                                                                  h2("Computation set up")), # .. settings ----
-                                                           # column(10, align="center",
-                                                                  # HTML("
-                                                                  #    <div  style=width:40%;, align=left>
-                                                                  #   To include a variable in the objective variables  tick its box. By default, the algorithm will look for the exact value. However, to also admit the surrounding  values, use the corresponding slider to set up a tolerance (in percentage).
-                                                                  #    </div>
-                                                                  #    <br><br>")
-                                                           # ), #end column
-                                                  ), #end fluidrow
-                                                  fluidRow(column(2, numericInput("OM.replications", "Replications", min = 30, value = 30, step = 1, width = "100%")),
-                                                           
-                                                           column(2, 
-                                                                  numericInput("OM.parallelize", "Parallelize on n cores", min = 1,
-                                                                               value =  foreach::getDoParWorkers(),
-                                                                               step = 1, width = "100%")
-                                                                  ), #end column
-                                                           column(2, sliderInput("OM.islands", "Group executions by n minutes", min = 0, max=15, value = 0, step = 1, width = "100%"))
-                                                  ), # end fluidrow 
-                                                  br(), br(),
-                                                actionButton("OMcode.copy.button", "Copy code to clipboard"),
-                                                HTML(paste("<div style=width:80%;, align=left>",
-                                                                      "<br><div style=\"font-family:Courier; font-size: small; width:100%;\", align=left>",
-                                                                      htmlOutput("openMOLE.code"),
-                                                                      "</div>",
-                                                                      "</div>"
-                                                           ) # end paste
-                                                           )  # end HTML
-                                                           
-                                                   ), #end 'OM code' tabPanel
-                                                   ), # end tabsetPanel
-                                          ), # end tabPanel
-                   tabPanel("Datasets", # DATASETS ----  
-                            h2("Datasets"),
-                            HTML("Properties of the published refitting datasets embedded in the  <i>archeofrag</i> package:
+                                                                                              ), #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(10, h3("Relevance of spatial units"))),
+                                                                                     fluidRow(
+                                                                                       column(2, checkboxInput("OM.cohesion1Out", "Cohesion spatial unit 1", value = TRUE), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.cohesion1Out.sens", "+/- tolerance", value = 0.05, min = 0, max = 0.25, step = 0.01)),
+                                                                                       column(2, checkboxInput("OM.cohesion2Out", "Cohesion spatial unit 2", value = FALSE), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.cohesion2Out.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01)),
+                                                                                       column(1, checkboxInput("OM.admixtureOut", "Admixture", value = TRUE), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.admixtureOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.001))
+                                                                                     ),
+                                                                                     fluidRow(column(10, h3("Entities count"))),
+                                                                                     fluidRow(
+                                                                                       column(2, checkboxInput("OM.relationCountOut", "Connection count"), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.relationCountOut.sens", "+/- tolerance (%)", value = 0, min = 0, max = 50, step = 1)),
+                                                                                       column(1, checkboxInput("OM.objectCountOut", "Object count", value = TRUE), style="padding-top:35px;"),
+                                                                                       column(2, 
+                                                                                              span(`data-toggle` = "tooltip", `data-placement` = "top", title = "Using the final object count as a target value is a good way to get results similar to the archaeological observations. However, because constraining too much the value reduces drastically the accepted results in the HDOSE method, defining a loose constraint more likely generates useful results.",
+                                                                                                   sliderInput("OM.objectCountOut.sens", "+/- tolerance (%)", value = 15, min = 0, max = 50, step = 1)),
+                                                                                       )#end span
+                                                                                     ),
+                                                                                     fluidRow(column(10, h3("Alteration processes"))),
+                                                                                     fluidRow(
+                                                                                       column(2, checkboxInput("OM.disturbanceOut", "Disturbance"), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.disturbanceOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01)),
+                                                                                       column(2, checkboxInput("OM.aggregFactorOut", "Fragments aggregation"), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.aggregFactorOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01))
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(10, h3("Distribution of the material in the two spatial units"))),
+                                                                                     fluidRow(
+                                                                                       column(2, checkboxInput("OM.objectsBalanceOut", "Objects balance"), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.objectsBalanceOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01)),
+                                                                                       column(2, checkboxInput("OM.fragBalanceOut", "Fragments balance"), style="padding-top:35px;"),
+                                                                                       column(2, sliderInput("OM.fragBalanceOut.sens", "+/- tolerance", value = 0, min = 0, max = 0.25, step = 0.01))
+                                                                                     ),
+                                                                                     # fluidRow(column(2, checkboxInput("OM.weightsumOut", "Relation weights sum")),
+                                                                                     #                 column(3, sliderInput("OM.weightsumOut.sens", "+/- tolerance (%)", value = 0, min = 0, max = 50, step = 1))),                                                  
+                                                                                     fluidRow(column(10, 
+                                                                                                     h2("Computation set up")), # .. settings ----
+                                                                                              # column(10, align="center",
+                                                                                              # HTML("
+                                                                                              #    <div  style=width:40%;, align=left>
+                                                                                              #   To include a variable in the objective variables  tick its box. By default, the algorithm will look for the exact value. However, to also admit the surrounding  values, use the corresponding slider to set up a tolerance (in percentage).
+                                                                                              #    </div>
+                                                                                              #    <br><br>")
+                                                                                              # ), #end column
+                                                                                     ), #end fluidrow
+                                                                                     fluidRow(column(2, numericInput("OM.replications", "Replications", min = 30, value = 30, step = 1, width = "100%")),
+                                                                                              
+                                                                                              column(2, 
+                                                                                                     numericInput("OM.parallelize", "Parallelize on n cores", min = 1,
+                                                                                                                  value =  foreach::getDoParWorkers(),
+                                                                                                                  step = 1, width = "100%")
+                                                                                              ), #end column
+                                                                                              column(2, sliderInput("OM.islands", "Group executions by n minutes", min = 0, max=15, value = 0, step = 1, width = "100%"))
+                                                                                     ), # end fluidrow 
+                                                                                     br(), br(),
+                                                                                     actionButton("OMcode.copy.button", "Copy code to clipboard"),
+                                                                                     HTML(paste("<div style=width:80%;, align=left>",
+                                                                                                "<br><div style=\"font-family:Courier; font-size: small; width:100%;\", align=left>",
+                                                                                                htmlOutput("openMOLE.code"),
+                                                                                                "</div>",
+                                                                                                "</div>"
+                                                                                     ) # end paste
+                                                                                     )  # end HTML
+                                                                                     
+                                                                            ), #end 'OM code' tabPanel
+                                                                ), # end tabsetPanel
+                                                       ), # end tabPanel
+                                                       tabPanel("Datasets", # DATASETS ----  
+                                                                h2("Datasets"),
+                                                                HTML("Properties of the published refitting datasets embedded in the  <i>archeofrag</i> package:
                                  <ul>
                                    <li><b>Relations</b>: number of connection relationships (i.e. physical refits)</li>
                                    <li><b>Material</b>: raw material(s), ordered by frequency.</li>
@@ -1044,18 +1102,18 @@ ui <- shinyUI(fluidPage(  # UI ----
                                 </ul>
                                 Click on a row to load a dataset.
                                  "),
-                            br(),
-                            column(12, align="center",
-                                   DT::DTOutput("datasetsTab",  width="100%"), 
-                                   br(),
-                                   downloadButton("datasets.download", "as CSV"),
-                                   br(), br()
-                            ) # end column
-                   ), #end dataset tabPanel  
-                                          tabPanel("References", # REFERENCES ----  
-                                                   column(10, align="center",
-                                                          tags$div(
-                                                            HTML("<div style=width:40%;, align=left>
+                                                                br(),
+                                                                column(12, align="center",
+                                                                       DT::DTOutput("datasetsTab",  width="100%"), 
+                                                                       br(),
+                                                                       downloadButton("datasets.download", "as CSV"),
+                                                                       br(), br()
+                                                                ) # end column
+                                                       ), #end dataset tabPanel  
+                                                       tabPanel("References", # REFERENCES ----  
+                                                                column(10, align="center",
+                                                                       tags$div(
+                                                                         HTML("<div style=width:40%;, align=left>
                 <h2>About <i>archeofrag</i>(<i>.gui</i>)</h2>
                 <p>
                 To cite <i>archeofrag</i> or <i>archeofrag.gui</i>, please use <b>Plutniak 2022a</b>. 
@@ -1111,10 +1169,10 @@ ui <- shinyUI(fluidPage(  # UI ----
                 <br>
                 
                                                                  </div>"))
-                                                   ) # end column
-                                          ), #end tabPanel   
-                                          ), # end  tabsetPanel
-                              width=10) # end mainPanel
+                                                                ) # end column
+                                                       ), #end tabPanel   
+                                           ), # end  tabsetPanel
+                                           width=10) # end mainPanel
                           ) #sidebarLayout
 ) #end fluidPage
 ) #end  shinyUI

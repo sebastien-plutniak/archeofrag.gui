@@ -1,18 +1,21 @@
 
 # archeofrag.gui 1.3.0
-Released: 
+Released: 2026-12-18
 
 * Tabs are renamed and reorganised.
 * New 'Robustness analysis' tab, to test the stability of cohesion measures to missing information.
 * In the visualisation tab, coordinates can be used to plot the fragmentation graph.
-* Fix bug: isolated nodes are now removed in single spatial unit graphs.   
+* Bug fix: isolated nodes are now removed in single spatial unit graphs.   
 * Revise seed management in 'Site formation simulation', ensuring identical results from parallel and sequential computation.
 * Add dataset selection from the 'Datasets' tab.
+* In the 'Simulation' / 'Alteration > Excavation' tab, new option to constraint the edge number of the simulated graphs.
+* Built-in documentation is revised and expanded, including new figures.
+* Add unitary tests about the internal `make_rubish_data()` function.
 
 # archeofrag.gui 1.2.0
 Released: 2026-09-16
 
-* Use the new function `archeofrag::frag.cohesion.ranking()` instead of in-built similar code.
+* Use the new function `archeofrag::frag.cohesion.ranking()` instead of built-in similar code.
 * Exploration of the full graph, with no selection of spatial variable, is now possible and set as the default setting.
 * Fragmentation graphs with only one spatial unit can now display be processed. Results from `archeofrag::frag.layers.cohesion()` are displayed.
 * New internal `.check_weighting_variable()` functions.

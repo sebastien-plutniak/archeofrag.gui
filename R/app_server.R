@@ -33,49 +33,6 @@ server <- function(input, output, session) {
     )
   })
   
-  # rubish generator
-  rubish <- .make_rubish_data()
-  
-  output$rubish.text <- renderUI({
-    if(input$use_example != "Rubish Site *") return()
-    
-    HTML("
-        <div align=left><h1>Data set presentation: Rubish Site</h1></div>
-        <div align=center>
-        <div style=width:40%;, align=left>
-         <p/>
-         Rubish Site is an impressive archaeological location situated at N189 24' 0, W66 6' 0, on the slopes of In Silico Valley (Randomness county). It was extensively excavated from April, 1st, 1969 (2 am) to April, 1st, 1969 (3 am) by Professor Sauvignon & associates. Their efforts led to determining 5+1 stratigraphic units (=6). Intensive post-excavation studies were carried out the next day, despite the difficult conditions faced by the excavation team. Refits were tirelessly researched among fragments of glass bottle material, which excited the archaeologists for looking surprisingly similar to modern bottles they were familiar with.
-         </p>
-         <p>
-         To demonstrate its potential (and save archaeologists' energy this day) the <a href=https://doi.org/10.21105/joss.04335 target=_blank>TSAR</a>  method was automatically applied, revealing the very nature of this unsuspected archaeological record.
-         <ul>
-          <li> First, the dissimilarity dendrogram revealed the <b>abnormal ordering</b> of Layers 1, 2, and 3.</li>
-          <li> Intrigued, the team of experts measured and compared <i>cohesion</i> and <i>admixture</i> values, refering to <a href=10.1016/j.jas.2021.105501 target=_blank>Plutniak 2021</a>, Table 1 to interpret them:
-            <ul> 
-                <li> Layers 1 and 2 had <b>cohesion</b> values <b>highly</b> different and a <b>low admixture</b> value, suggesting movement of fragments from one certain unit (from Layer 1 to an uncertain Layer 2).</li>
-                <li> Layers 1 and 3 showed a rather <b>low</b> difference between <b>cohesion</b> values and a <b>high admixture</b> value, suggesting transport of fragments within a single initial unit (i.e. Layer 1+3), contradicting the previous result.</li>
-                <li> Layers 3 and 4 presented a rather <b>low</b> difference between <b>cohesion</b> values and a <b>low admixture</b> value as well, suggesting transport of fragments between two certain units.</li>
-                <li> Layers 5 and 6 showed <b>high</b> difference between <b>cohesion</b> values and a <b>high admixture</b> value as well, desperately suggesting general uncertainty about those layers and their formation.</li>
-            </ul>
-          </li>
-          <li> Plunged into confusion by such an enigma, they had to invoke <i>Simulation</i> to help them understand the mysterious formation processes of layers 1-2-3. The answers they received were astonishing: the examination of simulated cohesion values suggested that, most probably,
-             <ul>
-              <li> Layers 1 and 2 resulted from <b>two</b> independent deposition events </li>
-              <li> whereas Layers 2 and 3 resulted from a <b>single</b> deposition event.  </li>
-             </ul
-          </li>
-         </ul>
-         Everything became crystal clear and Prof. Sauvignon shouted a loud 'EUREKA!': 
-         the so-called Layers 2 and 3 were actually part of the same unit! Their distinction was irrelevant and most probably the result of suspicious post-depositional processes (or even due to Sauvignon's colleague's dubious ability to scrutinize subtle sedimental differences when excavating in hard conditions).
-         </p>
-         <p>
-         And that's how, based on these breathtaking results afterwards reproduced using <i>R programming code</i>,  Prof. Sauvignon famously gave the site its name, known worldwide: Rubish Site.
-         </p>
-         </div>
-         </div>
-         ")
-  })
-  
   
   # DATA INPUT ----
   userNodes <- reactive({
@@ -97,31 +54,47 @@ server <- function(input, output, session) {
   
   # datasets list ----
   archeofrag.datasets <- utils::data(package = "archeofrag")$result[, "Item"]
-  archeofrag.datasets <- archeofrag.datasets[ - grep(".similarity", archeofrag.datasets)]
   
-  data.names <- gsub(".*\\((.*)\\)","\\1", archeofrag.datasets)
-  data.names <- gsub("([A-Z])"," \\1", data.names)
+  data.names <- gsub(".*\\((.*)\\)", "\\1", archeofrag.datasets)
+  data.names <- unique(data.names)
+  archeofrag.datasets <- gsub("(.*) \\(.*","\\1", archeofrag.datasets)
+  
+  connection.datasets <- archeofrag.datasets[ grep(".connection", archeofrag.datasets)]
+  fragments.datasets <- archeofrag.datasets[ grep(".fragments", archeofrag.datasets)]
+  
+  data.names <- gsub("([A-Z])", " \\1", data.names)
   data.names <- gsub("^ ", "", data.names)
-  names(data.names) <-  gsub("^(.*)\\..*","\\1", archeofrag.datasets)
   
   output$dataset.selector <- renderUI({  
     data.names <- sort(c("-", data.names, "Rubish Site *"))
-      selectInput("use_example", "Load example data", 
-                  choices = c(data.names, use.names=FALSE), 
-                  selected = "-")
-                  })
+    selectInput("use_example", "Load example data", 
+                choices = c(data.names, use.names=FALSE), 
+                selected = "-")
+  })
   
+
+# rubish generator ----
+rubish <-  reactive({
+  if(is.null(input$rubish.seed)){ 
+    rubish.seed <- 0 
+    } else {
+    rubish.seed <- input$rubish.seed
+  }
+  .make_rubish_data(seed = 111 + rubish.seed)
+})
   
   graph.data <- reactive({
     req(input$use_example)
     
     if(input$use_example  %in% data.names) {
       idx <- which(data.names == input$use_example)
-      eval(parse(text = paste0("edges.df <- archeofrag::",   names(data.names[idx]), ".connection" )))
-      eval(parse(text = paste0("objects.df <- archeofrag::", names(data.names[idx]), ".fragments" )))
+      eval(parse(text = paste0("edges.df <- archeofrag::",  connection.datasets[idx])))
+      eval(parse(text = paste0("objects.df <- archeofrag::", fragments.datasets[idx])))
+      # eval(parse(text = paste0("edges.df <- archeofrag::",   names(data.names[idx]), ".connection" )))
+      # eval(parse(text = paste0("objects.df <- archeofrag::", names(data.names[idx]), ".fragments" )))
     } else if(input$use_example == "Rubish Site *"){
-      edges.df   <- rubish$connection
-      objects.df <- rubish$fragments
+      edges.df   <- rubish()$connection
+      objects.df <- rubish()$fragments
     } else {
       
       query <- shiny::parseQueryString(session$clientData$url_search)
@@ -148,13 +121,21 @@ server <- function(input, output, session) {
     list("objects.df"=objects.df, "edges.df"=edges.df)
   })
   
+  observeEvent(input$load.rubish.link, {
+    data.names <- sort(c("-", data.names, "Rubish Site *"))
+    updateSelectInput(session,
+                      "use_example", "Load example data", 
+                      choices = c("-", data.names, use.names=FALSE), 
+                      selected = "Rubish Site *")
+  })
+  
+  
   
   # spatial variable selector ----
   output$variable.selector <- renderUI({
     req(graph.data())
-    
-    g.data <- graph.data()
-    objects.df <- g.data$objects.df
+
+    objects.df <- graph.data()$objects.df
     
     choices.val <- c("-", names(objects.df))
     choices.val <- choices.val[ ! tolower(choices.val) == "id"]
@@ -171,7 +152,7 @@ server <- function(input, output, session) {
     spatial.variable(input$spatial.variable)
   })
   
-  graph.data2 <- reactive({ # add spatial variable ----
+  graph.data2 <- reactive({ # add current spatial variable ----
     req(graph.data, spatial.variable())
     
     g.data <- graph.data()
@@ -183,14 +164,13 @@ server <- function(input, output, session) {
       objects.df$spatial.variable <- as.character(eval(parse(text = paste0("objects.df$", spatial.variable() ))))
     }
     
-    
     list("objects.df"=objects.df, "edges.df"=g.data$edges.df)
   })
   
-  graph.data3 <- reactive({ # subset data ----
+  graph.data3 <- reactive({ #  Data subsetting ----
     req(graph.data2, input$subset.variable)
     
-    g.data <- graph.data2()
+    g.data <- graph.data2() #KKKK
     
     objects.df <- g.data$objects.df
     edges.df <- g.data$edges.df
@@ -200,11 +180,11 @@ server <- function(input, output, session) {
     if(input$subset.variable == "-") subset.values <- NULL
     
     if( ! is.null(subset.values)){
-      expr <- paste0("objects.df[objects.df$", input$subset.variable, " %in% input$subset.values, ]")
+      expr <- paste0("objects.df[objects.df$", input$subset.variable, " %in% subset.values, ]")
       objects.df <- eval(parse(text = expr))
       
-      edges.df <- edges.df[edges.df[, 1] %in% objects.df$id, ]
-      edges.df <- edges.df[edges.df[, 2] %in% objects.df$id, ]
+      edges.df <- edges.df[edges.df[, 1] %in% objects.df[, 1], ]
+      edges.df <- edges.df[edges.df[, 2] %in% objects.df[, 1], ]
     }
     
     list("objects.df"=objects.df, "edges.df"=edges.df)
@@ -214,7 +194,8 @@ server <- function(input, output, session) {
   # SELECTORS ----
   # ... pair of units selector ----
   output$layers.selector <- renderUI({
-    req(graph.list())
+    req(graph.list)
+    if(is.null(graph.list())) return()
     
     g.list <- graph.list()
     
@@ -340,7 +321,7 @@ server <- function(input, output, session) {
   
   
   # MAKE GRAPH LIST----
-
+  
   observe({
     req(graph.data3, spatial.variable())
     
@@ -367,7 +348,16 @@ server <- function(input, output, session) {
     graph.complete(graph)
   })
   
+
   
+  extract.pair.graph <- function(pairs.df, pair.id, graph.obj, morpho.var, x.var, y.var, z.var){ # this function includes calls to global variables 
+    g <- archeofrag::frag.get.layers.pair(graph.obj, "spatial.variable", pairs.df[, pair.id], verbose = FALSE)
+    if(is.null(g)){ return() }
+    if(length(unique(igraph::V(g)$spatial.variable)) != 2){ return() }
+    
+    archeofrag::frag.edges.weighting(g, "spatial.variable", morphometry = morpho.var, 
+                                     x = x.var, y = y.var, z = z.var, verbose = FALSE)
+  }
   
   graph.list <- reactive({
     req(graph.complete)
@@ -379,67 +369,71 @@ server <- function(input, output, session) {
     
     removeNotification("spatial.variable_too.many.values")
     
-    if(input$spatial.variable == "-") {
-      g.list <- list(graph)
-      names(g.list) <- "Fullgraph"
-      g.list
-    }
     
-    
-      if(length(sp.units) == 1) {
-        if(input$subset.variable != "-"){
-          if(is.null(input$subset.values)) return()
-          
-          g.list <- lapply(input$subset.values, function(x){
-            g  <- igraph::induced_subgraph(graph,
-                                           igraph::vertex_attr(graph, input$subset.variable) == x)
-            g <- igraph::delete_vertices(g, igraph::degree(g) == 0)
-            g <- igraph::set_graph_attr(g, "subset.name", x)
-          })
-          names(g.list) <- input$subset.values
-          return(g.list)
-        }
-    }
-    
-    if(length(sp.units) < 2){ return()   }
-    
-    if(length(sp.units) > 50){ 
+  ## if > 50 spatial units ----
+    if(length(sp.units) > 50){  
       showNotification(paste0("The '", input$spatial.variable, "' variable has too many values. Select another variable."),
                        id ="spatial.variable_too.many.values",   duration = 8, type = "warning")
       return()
     }
     
-    pairs <- utils::combn(sort(sp.units), 2)
-    
-    morpho.variable <- input$morpho.variable
-    x.variable <- input$x.variable
-    y.variable <- input$y.variable
-    z.variable <- input$z.variable
-    
-    extract.pair.graph <- function(x){ # this function includes calls to global variables 
-      g <- archeofrag::frag.get.layers.pair(graph, "spatial.variable", pairs[, x], verbose = FALSE)
-      if(is.null(g)){ return() }
-      if(length(unique(igraph::V(g)$spatial.variable)) != 2){ return() }
+  ## if 2 to 50 spatial units ----
+    if(length(sp.units) > 2 & length(sp.units) < 51) {  
+      pairs <- utils::combn(sort(sp.units), 2)
       
-      archeofrag::frag.edges.weighting(g, "spatial.variable", morphometry = morpho.variable, 
-                                       x = x.variable, y = y.variable, z = z.variable, verbose = FALSE)
+      morpho.variable <- input$morpho.variable
+      x.variable <- input$x.variable
+      y.variable <- input$y.variable
+      z.variable <- input$z.variable
+      
+      if(input$parallelize){
+        g.list <- foreach::foreach(x = seq_len(ncol(pairs))) %dopar% { 
+          extract.pair.graph(pairs.df = pairs, pair.id = x, graph.obj = graph,
+                             morpho.var = morpho.variable, 
+                             x.var = x.variable, y.var = y.variable, z.var = z.variable)
+          }
+      } else {
+        g.list <- lapply(seq_len(ncol(pairs)), function(x) 
+          extract.pair.graph(pairs.df = pairs, pair.id = x, graph.obj = graph,
+                             morpho.var = morpho.variable, 
+                             x.var = x.variable, y.var = y.variable, z.var = z.variable))
+      }
+      
+      names(g.list) <- sapply(seq_len(ncol(pairs)), function(x)
+        paste(pairs[1, x], "/", pairs[2, x]))
+      
+      g.list <- g.list[ ! sapply(g.list, is.null)]
+      return(g.list)
+  }
+  
+  
+  ## by spatial units (no pair) ----
+  if(input$subset.variable != "-" & ! is.null(input$subset.values)){  
+    g.list <- lapply(input$subset.values, function(x){
+      g  <- igraph::induced_subgraph(graph,
+                                     igraph::vertex_attr(graph, input$subset.variable) == x)
+      g <- igraph::delete_vertices(g, igraph::degree(g) == 0)
+      g <- igraph::set_graph_attr(g, "subset.name", x)
+    })
+    names(g.list) <- input$subset.values
+    return(g.list)
+  }
+  
+    
+  ## if 1 spatial unit ----
+  if(length(sp.units) == 1) { 
+      g.list <- list(graph)
+      if(input$spatial.variable == "-") { names(g.list) <- "Full graph"}
+      
+      if(is.null(input$subset.values)) return(g.list)
     }
     
-    if(input$parallelize){
-      g.list <- foreach::foreach(x = seq_len(ncol(pairs))) %dopar% { extract.pair.graph(x) }
-    } else {
-      g.list <- lapply(seq_len(ncol(pairs)), function(x) extract.pair.graph(x))
-    }
-    
-    names(g.list) <- sapply(seq_len(ncol(pairs)), function(x)
-      paste(pairs[1, x], "/", pairs[2, x]))
-    
-    g.list[ ! sapply(g.list, is.null)]
   })
+  
+  
   
   graph.selected <- reactive({
     req(graph.list(), input$units.pair)
-    
     graph.list <- graph.list()
     
     graph.list[[as.numeric(input$units.pair)]]
@@ -467,7 +461,7 @@ server <- function(input, output, session) {
   })
   
   output$balance <- renderUI({
-    req(input.graph.params())
+    req(input.graph.params, input$asymmetric)
     if(is.na(input.graph.params()$balance)) return()
     sliderInput("balance", "Estimated fragments balance",  min = 0, max= 1, step = .01,
                 value = input.graph.params()$balance, width = "100%")
@@ -476,6 +470,23 @@ server <- function(input, output, session) {
   output$n.final.fragments <- renderUI({
     req(input.graph.params())
     numericInput("n.final.fragments", "Final fragments count", value = input.graph.params()$vertices, width = "100%")
+  })
+  
+  output$n.final.edges <- renderUI({
+    req(input.graph.params())
+    val <- NULL
+    if(input$edge.constraint) val <- igraph::gsize(graph.selected())
+    
+    numericInput("n.final.edges", "Final relationships count",
+                 value = val, width = "100%")
+  })
+  
+  output$n.final.edges.tolerance <- renderUI({
+    req(input.graph.params())
+    sliderInput("n.final.edges.tolerance", 
+                 paste0("+/- tolerance (%)"),
+                 min = 0, max= 50, step = 5,
+                 value = 0, width = "100%")
   })
   
   output$disturbance <- renderUI({
@@ -493,8 +504,10 @@ server <- function(input, output, session) {
   })
   
   output$asymmetric <- renderUI({
-    req(input.graph.params())
+    req(input.graph.params(), input$units.pair)
     units.pair <- names(graph.list())[as.numeric(input$units.pair)]
+    
+    if(is.null(units.pair)) return()
     
     eval(parse(text = paste0(
       "selectInput('asymmetric', 'Unidirectional transport from unit', ",
@@ -518,8 +531,8 @@ server <- function(input, output, session) {
   })
   
   
-  
   # PRESENTATION ----
+  
   output$dataset.presentation <- renderUI({
     req(graph.data(), graph.complete())
     
@@ -542,29 +555,74 @@ server <- function(input, output, session) {
                   "<li><b>Dataset DOI</b>: <a href=https://doi.org/",  comment(fragments.df)[5], "  target=_blank>", comment(fragments.df)[5],  "</a> </li>",
                   "</ul></div>"
       ))
+    } else if (input$use_example == "Rubish Site *"){
+      HTML("
+          <div align=left><h1>Data set presentation: Rubish Site</h1></div>",
+           "<ul>",
+                  "<li><b>Site</b>: Rubish site</li>",
+                  "<li><b>Period</b>: Unknown (suspiciously very recent) </li>",
+                  "<li><b>Material</b>: glass fragments</li>",
+                  "<li><b>Fragments</b>: ", igraph::gorder(graph.complete()), "</li>",
+                  "<li><b>Fragment groups</b>: ", igraph::count_components(graph.complete()), "</li>",
+                  "<li><b>Refitting connection relationships</b>: ", igraph::gsize(graph.complete()), "</li>",
+                  "<li><b>Observed spatial variable(s)</b>: 1</li>",
+            "</ul>
+          <div align=center>
+          <div style=width:100%;, align=left>",
+      markdown("
+The Rubbish Site is a well-known archaeological location situated at N66.6, W13.12, on the slopes of In Silico Valley (Randomness County). It was extensively excavated from April 1st, 1969 (2 am) to April 1st, 1969 (3 am) by Professor Sauvignon & his team. Their efforts led to the identification of 5+1 stratigraphic units (=6). Intensive post-excavation analyses were carried out the next day, despite the difficult conditions faced by the team of experts. Refits were meticulously sought out amongst fragments of glass bottles, which excited the archaeologists as they looked surprisingly similar to the modern bottles they had just enjoyed the day before, suggesting long-term persistence of artefact shape and consumption habits.
+
+However, on this very hard day and on the edge of such a ground-breaking discovery, saving the archaeologists' energy was necessary. Therefore, Prof. Sauvignon ~~lazily~~ timingly, and wisely decided to apply the [TSAR](https://doi.org/10.21105/joss.04335) method, using the _archeofrag.gui_ software to automate and speed up its application.
+
+-   Gathering his team together, he claimed, as was his custom to: 'look at it before drinking it!'. Accordingly, the team started with data **visualisation**, noting with much enthusiasm that the beautiful  bottle-green graph the emerged with its two huge connected components looked promising.
+-   Knowing Sauvignon's passion for stratigraphy, without wasting a second, his most devoted student brought him the results of _cohesion_ measurements he made, using **layer** as a spatial variable. The old professor pretended not to be excited and, although he noticed the very strange zero value returned for Layer 2 and the surprisingly high cohesion of Layer 5, he only mumbled, 'Well, I'm sure there is some mixing here! Have you ever heard of taphonomy?!'.
+-   Suddenly willing to demonstrate (once again) his superior archaeological flair to his team, Prof. Sauvignon required a comparative tanglegram to be drawn immediately to detect stratigraphic anomalies. As usual, the team praised his sharp intuition: those dendrograms revealed the **abnormal ordering** of Layers 1, 2, and 3! 'What a mess!' shouted Sauvignon, realising that the **ranking of spatial units by cohesion** proved weak archaeological support for Layers 2 and 3 whereas Layer 1 was more solid.
+-   More intrigued than ever, the scientists examined in more detail the pairwise comparisons of _cohesion_ and _admixture_ values. But how to interpret them? Sauvignon put his hand in one of the manifold pockets of his trousers.  After a while, he bandished a crinkled and dirty piece of paper featuring some diagrams he got from an [obscure scientific article](https://doi.org/10.1016/j.jas.2021.105501). 'This is our Rosetta stone,' he claimed proudly, before starting to interpret the numerical values:
+    - Layers 1 and 2 feature an average difference between **cohesion** values and a **low** but non-null admixture, making it difficult to say anything more about possible formation scenarios. 
+    - Layers 2 and 3 presented a rather **low** difference between **cohesion** values and a **low admixture** value as well, suggesting transport of fragments between two units.
+    - Layers 1 and 3 showed a **very small** difference between *cohesion* values and a **high admixture** value, suggesting the movement of fragments within a single initial unit (i.e. Layer 1+3)... contradicting the previous result!
+    - Results for Layers 4 and 5 were similar to those for Layers 1 and 2.
+    - Layers 5 and 6 had **significantly** different **cohesion** values and a **low** but non-null **admixture** value, suggesting the displacement of fragments from one certain unit (from Layer 5 to an uncertain Layer 6).
+-   At this point, for such an clever archaeologist as Sauvignon was, it became obvious that some of the six spatial units should be merged. But which one? Eager to know more, he himself ran the **spatial units optimisation** function.
+    -   At first he discovered that merging Layers 1 and 2, 3 and 4, and 5 and 6, respectively, resulted in a more distinct series of spatial units. And that's what he did.
+    - But Sauvignon was that sort of man led by insatiable curiosity, so he ran it a second time, which revealed that the sets of layers '1+2' and '3+4' should also be merged! And that's what he did.
+-   All this was good and the observed sequence started to make more sense. However, the mystery of its formation process remained in 'total darkness' (Sauvignon's words). Addressing his team, still amazed by the mergedresults, he was about to ask for _something_ when the last sleeping team member suddenly awoke, and, interrupting the venerable Professor, shamefully admitted that he mixed up the bags for Layers 1 & 2. All the calculations had to be redone! With the **'corrected layer' variable** this time! ... because stratigraphic divisions are never '[data given by the field](https://shs.hal.science/halshs-04234326v1/document)'! Obviously bored, Sauvignon decided it was high time for his fifth cup of coffee of the day, while he waited for the results.
+-   Hopefully, the mixing proved to have no consequence. The investigations into the site formation could be resumed. While they were still plunged into confusion, Sauvignon declared that there was no other alternative than invoking the method feared by his most estimed colleagues: **simulations**. Only simulation would help understanding the still puzzling formation of the site. So they did, under Sauvignon's guidance, who urged them to simulate the past '_From (a moment in) the Alteration phase to the Excavation event_', and nothing more (considering how weak and tired their good old computer was, the last they had for this field campaign). All scenarios were tested in a computational frenzy, namely two or one deposition events with the transport of material:
+    -   between Layers '1+2+3+4' and Layers '5+6',
+    -   from Layers '1+2+3+4' to Layers '5+6',
+    -   from Layers '5+6' to Layers '1+2+3+4'.
+
+The answer they got was astonishing. All simulated results converged, clearly suggesting a **single** depositional event, independent of the tested conditions. Everything became crystal clear, and Prof. Sauvignon shouted his famously loud 'EUREKA!': the alleged cultural layers rich in glass bottles were actually part of the same depositional event, which he dated exactly to... yesterday! Distinguishing them was totally irrelevant, not resulting from suspicious post-depositional processes, but from his colleagues' tendency to hallucinate subtle sedimentary differences when excavating after partying...the night before!
+        
+And that's how, based on these breathtaking results subsequently reproduced using _R programming code_, Prof. Sauvignon famously gave the site its name that is known today by all archaeologists as the Rubbish Site.
+
+               ")
+      )
     }
   })
   
+  output$rubish.seed.button <-  renderUI({
+    req(input$use_example)
+    if(input$use_example == "Rubish Site *"){
+      actionButton("rubish.seed", "Generate another Rubish site!")
+    }
+  }) 
+  
   # COHESION ANALYSIS-----
-# 1) Measurements ----
+  # 1) Measurements ----
   #  UI elements ----
   
   output$stats.title <- renderUI({
     req(graph.selected())
     
-    title <- "<h1>Statistics by pair of spatial units</h1>"
+    title <- "<h2>Statistics by pair of spatial units</h2>"
     if(length(unique(igraph::V(graph.selected())$spatial.variable)) == 1){
-      title <- "<h1>Statistics for a single spatial unit</h1>"
+      title <- "<h2>Statistics for a single spatial unit</h2>"
     }
     HTML(title)
   }) 
   
   
-  
-  stats.table <- reactive({    # stats table ----
-    req(graph.list(), input$morpho.variable)
-    g.list <- graph.list()
-    
     make.stat.table <- function(g, subset.variable, morpho.variable, x.variable, y.variable, z.variable){
       g.stats <- list(balance = NA, components.balance = NA)
       
@@ -628,6 +686,12 @@ server <- function(input, output, session) {
       }
       stats.df
     }
+  
+    
+    
+  stats.table <- reactive({    # stats table ----
+    req(graph.list(), input$morpho.variable)
+    g.list <- graph.list()
     
     showNotification(HTML("<b>Computing... please wait.</b>"), id = "waiting.msg", duration = NULL, type = "message") # see 'removeNotification' below
     
@@ -668,7 +732,7 @@ server <- function(input, output, session) {
     optional.weightings.are.used <- any(c(input$morpho.variable, input$x.variable, input$y.variable, input$z.variable) != "-")
     
     if(only.one.spatial.value & optional.weightings.are.used) {
-     "NB: There is only 1 spatial unit under study, optional weightings are not used."
+      "NB: There is only 1 spatial unit under study, optional weightings are not used."
     }
   })
   
@@ -687,10 +751,11 @@ server <- function(input, output, session) {
   )
   # spatial units ranking ----
   output$unit.ranks <- renderTable({
-    req(stats.table)
+    req(spatial.variable)
     stats.tab <- stats.table()
     
     if(spatial.variable() == "-") return()
+    if(nrow(stats.tab) == 1) return()
     
     rownames(stats.tab) <- stats.tab[, 1]
     stats.tab <- stats.tab[, c(7, 8)]
@@ -935,10 +1000,11 @@ server <- function(input, output, session) {
   
   robustness.obs.cohesion <- reactive({
     req(graph.selected())
+    g <- graph.selected()
     
     if(spatial.variable() == "-") return()
+    if(length(unique(igraph::V(g)$spatial.variable)) <= 1) return()
     
-    g <- graph.selected()
     g <- frag.edges.weighting(g, "spatial.variable")    
     frag.layers.cohesion(g, "spatial.variable")
   })
@@ -951,41 +1017,41 @@ server <- function(input, output, session) {
     
     sp.units <- sort(unique(igraph::V(graph.selected())$spatial.variable))
     
-   paste("Considering the selected pair of spatial units from the <b>", spatial.variable(), "</b> variable,",
+    paste("Considering the selected pair of spatial units from the <b>", spatial.variable(), "</b> variable,",
           "the cohesion values measured for archaeologically observed data are:
           <ul>
               <li>", robustness.obs.cohesion[1], 
-                    "for <font color=YellowGreen><b>", sp.units[1], "</b></font></li>",
-             "<li>", robustness.obs.cohesion[2], 
-                   "for <font color=Purple><b>",       sp.units[2], "</b></font></li>",
+          "for <font color=YellowGreen><b>", sp.units[1], "</b></font></li>",
+          "<li>", robustness.obs.cohesion[2], 
+          "for <font color=Purple><b>",       sp.units[2], "</b></font></li>",
           "</ul>"
-          )  
+    )  
   })
-    
+  
   exec.robustness <- function(g, edges.to.remove){
     g <- igraph::delete_edges(g, sample(seq_len(igraph::gsize(g)), edges.to.remove, replace=FALSE))
     igraph::delete_vertices(g, igraph::degree(g) == 0)
   }
   
-
+  
   ## generate random numbers -----
-observe({
-  req(input$robustnessReplications, input$robustnessSeed)
+  observe({
+    req(input$robustnessReplications, input$robustnessSeed)
+    
+    edges.to.remove.perc <- seq(input$robustnessRange[1],
+                                input$robustnessRange[2], by = input$robustnessStep) / 100
+    my.seed <- as.integer(input$robustnessSeed)
+    if(is.na(input$robustnessSeed)){
+      my.seed <- sample(seq_len(1000), 1)
+    }
+    rng.robustness(rngtools::RNGseq(length(edges.to.remove.perc) * input$robustnessReplications,
+                                    seed = my.seed))
+  })
   
-  edges.to.remove.perc <- seq(input$robustnessRange[1],
-                              input$robustnessRange[2], by = input$robustnessStep) / 100
-  my.seed <- as.integer(input$robustnessSeed)
-  if(is.na(input$robustnessSeed)){
-    my.seed <- sample(seq_len(1000), 1)
-  }
-  rng.robustness(rngtools::RNGseq(length(edges.to.remove.perc) * input$robustnessReplications,
-                                   seed = my.seed))
-})
-  
-## run robustness ####
-observeEvent(input$goRobustness, { 
+  ## run robustness ####
+  observeEvent(input$goRobustness, { 
     req(input$robustnessReplications, input$robustnessRange, graph.selected())
-
+    
     g <- graph.selected()
     rng.robustness <- rng.robustness()
     
@@ -995,22 +1061,22 @@ observeEvent(input$goRobustness, {
       return()
     }
     
-
+    
     if( (input$robustnessRange[2] - input$robustnessRange[1]) / input$robustnessStep < 1){
       showNotification(HTML("Increase the <b>range values</b> or decrease the <b>step value</b>."),
                        duration = 5, type = "warning")
       return()
     }
     
-
+    
     start.time <- Sys.time()  # save start time
     showNotification(HTML("<b>Computing... please wait.</b>"), id = "waiting.msg", duration = NULL, type = "message") # see 'removeNotification' below
-
+    
     if(input$robustnessReplications < 30 | input$robustnessReplications > 1000) {
       showNotification("The number of replication must be in [30, 1000].", type="warning")
       return()
     }
-
+    
     edges.to.remove.perc <- seq(input$robustnessRange[1],
                                 input$robustnessRange[2], by = input$robustnessStep) / 100
     
@@ -1018,58 +1084,58 @@ observeEvent(input$goRobustness, {
     if(is.na(input$robustnessSeed)){
       my.seed <- sample(seq_len(100), 1)
       rng.robustness <- rngtools::RNGseq(length(edges.to.remove.perc) * input$robustnessReplications,
-                                          seed = my.seed)
+                                         seed = my.seed)
     }
     
     if(input$parallelize){
-        doParallel::registerDoParallel()
-        res <- foreach::foreach(i = seq_len(length(edges.to.remove.perc)), .combine='rbind') %:%
-          foreach::foreach(replications = seq_len(input$robustnessReplications),
-                           random.seed = rng.robustness[(i - 1) * input$robustnessReplications + seq_len(input$robustnessReplications)],
-                           .combine = "rbind", .errorhandling = "remove") %dopar%{
-                             rngtools::setRNG(random.seed)
-                             
-                             g.sub <- exec.robustness(g, ceiling(igraph::gsize(g) * edges.to.remove.perc[i]))
-                             g.sub <- archeofrag::frag.edges.weighting(g.sub, "spatial.variable")
-                             c(edges.to.remove.perc[i], archeofrag::frag.layers.cohesion(g.sub, "spatial.variable"))
-                           }
-      } else { # serial execution
-        idx <- 1
-        res <- foreach::foreach(edges.to.remove = edges.to.remove.perc, .combine='rbind') %:%
-          foreach::foreach(replications = seq_len(input$robustnessReplications),
-                           .combine = "rbind", .errorhandling = "remove") %do%{
-                             rngtools::setRNG(rng.robustness[[idx]])
-                             idx <- idx + 1
-                             g.sub <- exec.robustness(g, ceiling(igraph::gsize(g) * edges.to.remove))
-                             g.sub <- archeofrag::frag.edges.weighting(g.sub, "spatial.variable")
-                             c(edges.to.remove, archeofrag::frag.layers.cohesion(g.sub, "spatial.variable"))
-        }
+      doParallel::registerDoParallel()
+      res <- foreach::foreach(i = seq_len(length(edges.to.remove.perc)), .combine='rbind') %:%
+        foreach::foreach(replications = seq_len(input$robustnessReplications),
+                         random.seed = rng.robustness[(i - 1) * input$robustnessReplications + seq_len(input$robustnessReplications)],
+                         .combine = "rbind", .errorhandling = "remove") %dopar%{
+                           rngtools::setRNG(random.seed)
+                           
+                           g.sub <- exec.robustness(g, ceiling(igraph::gsize(g) * edges.to.remove.perc[i]))
+                           g.sub <- archeofrag::frag.edges.weighting(g.sub, "spatial.variable")
+                           c(edges.to.remove.perc[i], archeofrag::frag.layers.cohesion(g.sub, "spatial.variable"))
+                         }
+    } else { # serial execution
+      idx <- 1
+      res <- foreach::foreach(edges.to.remove = edges.to.remove.perc, .combine='rbind') %:%
+        foreach::foreach(replications = seq_len(input$robustnessReplications),
+                         .combine = "rbind", .errorhandling = "remove") %do%{
+                           rngtools::setRNG(rng.robustness[[idx]])
+                           idx <- idx + 1
+                           g.sub <- exec.robustness(g, ceiling(igraph::gsize(g) * edges.to.remove))
+                           g.sub <- archeofrag::frag.edges.weighting(g.sub, "spatial.variable")
+                           c(edges.to.remove, archeofrag::frag.layers.cohesion(g.sub, "spatial.variable"))
+                         }
     }
-      exec.time <- Sys.time() - start.time
-      exec.time <- paste(round(as.numeric(exec.time), 0), units(exec.time))
-      robustness.exec.time(exec.time)
-      removeNotification("waiting.msg")
-      
-      sp.units <- sort(unique(V(g)$spatial.variable))
-      res <- rbind(data.frame("perc" = res[, 1],
-                              "cohesion" = res[, 2], 
-                              "spatial.unit" = sp.units[1]),
-                   data.frame("perc" = res[, 1], 
-                              "cohesion" = res[, 3], 
-                              "spatial.unit" =  sp.units[2])
-      )
-      robustness.res(res)
+    exec.time <- Sys.time() - start.time
+    exec.time <- paste(round(as.numeric(exec.time), 0), units(exec.time))
+    robustness.exec.time(exec.time)
+    removeNotification("waiting.msg")
+    
+    sp.units <- sort(unique(V(g)$spatial.variable))
+    res <- rbind(data.frame("perc" = res[, 1],
+                            "cohesion" = res[, 2], 
+                            "spatial.unit" = sp.units[1]),
+                 data.frame("perc" = res[, 1], 
+                            "cohesion" = res[, 3], 
+                            "spatial.unit" =  sp.units[2])
+    )
+    robustness.res(res)
   })
-
-
-observeEvent(input$goRobustness, {
+  
+  
+  observeEvent(input$goRobustness, {
     req(robustness.res())
-
+    
     robustness.res <- robustness.res()
     if(is.null(robustness.res)) return()
     
     robustness.obs.cohesion <- robustness.obs.cohesion()
-
+    
     
     boxplot <- ggplot2::ggplot(robustness.res, 
                                ggplot2::aes(x = factor(paste0(sprintf("%02s", .data[["perc"]] * 100), "%")),
@@ -1096,15 +1162,15 @@ observeEvent(input$goRobustness, {
     }
     
     robustness.res <- robustness.res[ which(robustness.res$perc != 0), ]
-        
+    
     robustness.obs.cohesion2 <- data.frame(sort(unique(robustness.res$spatial.unit)), 
                                            t(robustness.obs.cohesion))
     colnames(robustness.obs.cohesion2) <- c("spatial.unit", "cohesion")
-
+    
     densplot <- ggplot2::ggplot(robustness.res, 
-                     ggplot2::aes(fill = factor(paste0(sprintf("%02s", .data[["perc"]] * 100), "%")),
-                                      x = .data[["cohesion"]], 
-                         )) +
+                                ggplot2::aes(fill = factor(paste0(sprintf("%02s", .data[["perc"]] * 100), "%")),
+                                             x = .data[["cohesion"]], 
+                                )) +
       ggplot2::theme_light(base_size = 12) +
       geom_density(alpha=.5) +
       ggplot2::geom_vline(data = robustness.obs.cohesion2, aes(xintercept = cohesion), color="red") +
@@ -1120,87 +1186,94 @@ observeEvent(input$goRobustness, {
     robustness.densplot(densplot)
   })
   
-
-## plot robustness ----
-output$robustness.boxplot <- renderPlot({ robustness.boxplot() })
-output$robustness.densplot <- renderPlot({ robustness.densplot() })
   
-
-output$robustness.boxplot.download <- downloadHandler(
-  filename = paste0("archeofrag-robustness-boxplot-", spatial.variable(), "-",
-                    gsub(" / ", "-", names(graph.list())[as.numeric(input$units.pair)]), ".svg"),
-  content = function(file) {
-    ggplot2::ggsave(file, plot = robustness.boxplot(), device = "svg", width=10, height=5, pointsize = 14)
-  }
-)
-
-output$robustness.boxplot.download.button <- renderUI({
-  if(is.null(robustness.boxplot())) return()
-  downloadButton("robustness.boxplot.download", "as SVG") 
-})
-
-
-
-output$robustness.densplot.download <- downloadHandler(
-  filename = paste0("archeofrag-robustness-density-plot-", spatial.variable(), "-",
-                    gsub(" / ", "-", names(graph.list())[as.numeric(input$units.pair)]), ".svg"),
-  content = function(file) {
-    ggplot2::ggsave(file, plot = robustness.densplot(), device = "svg", width=10, height=5, pointsize = 14)
-  }
-)
-
-output$robustness.densplot.download.button <- renderUI({
-  if(is.null(robustness.densplot())) return()
-  downloadButton("robustness.densplot.download", "as SVG") 
-})
-
-
-## dl robustness table ----
-output$robustness.res.download <- downloadHandler(
-  filename =  paste0("archeofrag-robustness-", spatial.variable(), "-",
-                     gsub(" / ", "-", names(graph.list())[as.numeric(input$units.pair)]), ".csv"),
-  content = function(file) {
-    utils::write.csv(robustness.res(), file, row.names = FALSE)
-  }
-)
+  ## plot robustness ----
+  output$robustness.boxplot <- renderPlot({ robustness.boxplot() })
+  output$robustness.densplot <- renderPlot({ robustness.densplot() })
   
-output$robustness.res.download.button <- renderUI({
-  if(is.null(robustness.boxplot())) return()
-  downloadButton("robustness.res.download", "as CSV") 
-})
-
   
-## robustness result text ----
-robustnessText <- eventReactive(input$goRobustness, {
-  req(robustness.res)
+  output$robustness.boxplot.download <- downloadHandler(
+    filename = paste0("archeofrag-robustness-boxplot-", spatial.variable(), "-",
+                      gsub(" / ", "-", names(graph.list())[as.numeric(input$units.pair)]), ".svg"),
+    content = function(file) {
+      ggplot2::ggsave(file, plot = robustness.boxplot(), device = "svg", width=10, height=5, pointsize = 14)
+    }
+  )
   
-  if(is.null(robustness.res())) return()
-
-  range.start <- input$robustnessRange[1]
-  if(range.start == 0) range.start <- 1
+  output$robustness.boxplot.download.button <- renderUI({
+    if(is.null(robustness.boxplot())) return()
+    downloadButton("robustness.boxplot.download", "as SVG") 
+  })
   
-  sens.graph.nr <- seq(range.start, 
-                       input$robustnessRange[2],
-                       by = input$robustnessStep)
-  sens.graph.nr <- length(sens.graph.nr) * input$robustnessReplications
   
-  paste0("<b>Computation results:</b> ", sens.graph.nr, " graphs and cohesion measures computed in ",
-         robustness.exec.time(), ".<br>")
-})
-
-output$robustnessText <- renderText({robustnessText()})
-
+  
+  output$robustness.densplot.download <- downloadHandler(
+    filename = paste0("archeofrag-robustness-density-plot-", spatial.variable(), "-",
+                      gsub(" / ", "-", names(graph.list())[as.numeric(input$units.pair)]), ".svg"),
+    content = function(file) {
+      ggplot2::ggsave(file, plot = robustness.densplot(), device = "svg", width=10, height=5, pointsize = 14)
+    }
+  )
+  
+  output$robustness.densplot.download.button <- renderUI({
+    if(is.null(robustness.densplot())) return()
+    downloadButton("robustness.densplot.download", "as SVG") 
+  })
+  
+  
+  ## dl robustness table ----
+  output$robustness.res.download <- downloadHandler(
+    filename =  paste0("archeofrag-robustness-", spatial.variable(), "-",
+                       gsub(" / ", "-", names(graph.list())[as.numeric(input$units.pair)]), ".csv"),
+    content = function(file) {
+      utils::write.csv(robustness.res(), file, row.names = FALSE)
+    }
+  )
+  
+  output$robustness.res.download.button <- renderUI({
+    if(is.null(robustness.boxplot())) return()
+    downloadButton("robustness.res.download", "as CSV") 
+  })
+  
+  
+  ## robustness result text ----
+  robustnessText <- eventReactive(input$goRobustness, {
+    req(robustness.res)
+    
+    if(is.null(robustness.res())) return()
+    
+    range.start <- input$robustnessRange[1]
+    if(range.start == 0) range.start <- 1
+    
+    sens.graph.nr <- seq(range.start, 
+                         input$robustnessRange[2],
+                         by = input$robustnessStep)
+    sens.graph.nr <- length(sens.graph.nr) * input$robustnessReplications
+    
+    paste0("<b>Computation results:</b> ", sens.graph.nr, " graphs and cohesion measures computed in ",
+           robustness.exec.time(), ".<br>")
+  })
+  
+  output$robustnessText <- renderText({robustnessText()})
+  
   # SIMULATION ####
-
+  
   # Function to execute the simulation and retrieve some measures:
-  exec.simulation  <- function(initial.layers, n.components, vertices,
+  exec.simulation  <- function(initial.layers, n.components, vertices, edges.nr,
                                balance, components.balance, disturbance,
-                               aggreg.factor, planar, asymmetric.transport.from,
+                               aggreg.factor, planar, 
+                               asymmetric.transport.from, asymmetric.balance.adjust,
                                edge.loss, vertice.loss){
     
-    g <- archeofrag::frag.simul.process(initial.layers, n.components, vertices, edges = Inf,
-                                        balance, components.balance, disturbance,
-                                        aggreg.factor, planar, asymmetric.transport.from)
+    g <- archeofrag::frag.simul.process(initial.layers, n.components, vertices, 
+                                        edges = edges.nr,
+                                        balance = balance, 
+                                        components.balance = components.balance, 
+                                        disturbance = disturbance,
+                                        aggreg.factor = aggreg.factor,
+                                        planar = planar, 
+                                        asymmetric.transport.from,
+                                        asymmetric.balance.adjustment = asymmetric.balance.adjust)
     
     if(edge.loss != 0){
       g <- archeofrag::frag.observer.failure(g, likelihood = edge.loss / 100, remove.vertices=TRUE)[[1]]
@@ -1223,8 +1296,8 @@ output$robustnessText <- renderText({robustnessText()})
     )    
   }
   
-
- ## generate random numbers -----
+  
+  ## generate random numbers -----
   observe({
     req(input$replications, input$simulSeed)
     
@@ -1243,16 +1316,26 @@ output$robustnessText <- renderText({robustnessText()})
     graph <- graph.selected()
     rng.simul <- rng.simul()
     
-    
-    start.time <- Sys.time()  # save start time
-    showNotification(HTML("<b>Computing... please wait.</b>"), id = "waiting.msg", duration = NULL, type = "message") # see 'removeNotification' below
+    removeNotification("waiting.msg")
+    removeNotification("no.solution")
+    removeNotification("no.simul.results1")
+    removeNotification("no.simul.results2")
     
     if(input$replications < 30 | input$replications > 1000) {
       showNotification("The number of replication must be in [30, 1000].", type="warning")
       return(NULL)
     }
+    
+    start.time <- Sys.time()  # save start time
+    
+    showNotification(HTML("<b>Computing... please wait.</b>"), id = "waiting.msg", duration = NULL, type = "message") # see 'removeNotification' below
+    
     asymmetric <- input$asymmetric
-    if(asymmetric == "none") asymmetric <- 0
+    asymmetric.balance.adjust <- TRUE
+    if(asymmetric == "none"){
+      asymmetric <- 0
+      asymmetric.balance.adjust <- FALSE
+    }
     
     params <- list("n.components" = input$n.components,
                    "n.final.fragments" = input$n.final.fragments,  
@@ -1270,87 +1353,127 @@ output$robustnessText <- renderText({robustnessText()})
       rng.simul(rngtools::RNGseq(input$replications * 2, seed = seed.simul))
     }
     
+    edges.val <- Inf
+    if(input$edge.constraint){
+      edges.val <- input$n.final.edges
+      edges.mod <- round(input$n.final.edges * (input$n.final.edges.tolerance / 100))
+      edges.val <- seq(edges.val - edges.mod, edges.val + edges.mod, 1)
+    }
+    
     if(input$parallelize){
       hypothese1.res <- foreach::foreach(i = seq_len(input$replications),
                                          .combine = "rbind",
                                          .errorhandling = "remove") %dopar%{
-        rngtools::setRNG(rng.simul[[i]])
-        exec.simulation(initial.layers = 1,
-                        n.components = params$n.components,
-                        vertices = params$n.final.fragments,  
-                        balance = params$balance,
-                        components.balance = params$components.balance,
-                        disturbance = params$disturbance,
-                        aggreg.factor = params$aggreg.factor,
-                        planar = params$planar,
-                        asymmetric.transport.from = asymmetric,
-                        edge.loss = params$edge.loss,
-                        vertice.loss = params$vertice.loss)
-      }
+                                           rngtools::setRNG(rng.simul()[[i]])
+                                           exec.simulation(initial.layers = 1,
+                                                           n.components = params$n.components,
+                                                           vertices = params$n.final.fragments, 
+                                                           edges.nr = sample(c(edges.val, edges.val), 1),
+                                                           balance = params$balance,
+                                                           components.balance = params$components.balance,
+                                                           disturbance = params$disturbance,
+                                                           aggreg.factor = params$aggreg.factor,
+                                                           planar = params$planar,
+                                                           asymmetric.transport.from = asymmetric,
+                                                           asymmetric.balance.adjust = asymmetric.balance.adjust,
+                                                           edge.loss = params$edge.loss,
+                                                           vertice.loss = params$vertice.loss)
+                                         }
       
       hypothese2.res <- foreach::foreach(i = seq_len(input$replications),
                                          .combine = "rbind",
                                          .errorhandling = "remove") %dopar%{
-         rngtools::setRNG(rng.simul[[i + input$replications]])
-         exec.simulation(initial.layers = 2,
-                         n.components = params$n.components,
-                         vertices = params$n.final.fragments,  
-                         balance = params$balance,
-                         components.balance = params$components.balance,
-                         disturbance = params$disturbance,
-                         aggreg.factor = params$aggreg.factor,
-                         planar = params$planar,
-                         asymmetric.transport.from = asymmetric,
-                         edge.loss = params$edge.loss,
-                         vertice.loss = params$vertice.loss)
-       }
+                                           rngtools::setRNG(rng.simul()[[i + input$replications]])
+                                           exec.simulation(initial.layers = 2,
+                                                           n.components = params$n.components,
+                                                           vertices = params$n.final.fragments,
+                                                           edges = sample(c(edges.val, edges.val), 1),
+                                                           balance = params$balance,
+                                                           components.balance = params$components.balance,
+                                                           disturbance = params$disturbance,
+                                                           aggreg.factor = params$aggreg.factor,
+                                                           planar = params$planar,
+                                                           asymmetric.transport.from = asymmetric,
+                                                           asymmetric.balance.adjus = asymmetric.balance.adjust,
+                                                           edge.loss = params$edge.loss,
+                                                           vertice.loss = params$vertice.loss)
+                                         }
       
     } else {
       idx <- 1
       hypothese1.res <- foreach::foreach(i = seq_len(input$replications),  .combine = "rbind",
                                          .errorhandling = "remove") %do%{
-         rngtools::setRNG(rng.simul[[idx]])
-         idx <- idx + 1
-         exec.simulation(initial.layers = 1,
-                         n.components = params$n.components,
-                         vertices = params$n.final.fragments,  
-                         balance = params$balance,
-                         components.balance = params$components.balance,
-                         disturbance = params$disturbance,
-                         aggreg.factor = params$aggreg.factor,
-                         planar = params$planar,
-                         asymmetric.transport.from = asymmetric,
-                         edge.loss = params$edge.loss,
-                         vertice.loss = params$vertice.loss)
-       }
+                                           rngtools::setRNG(rng.simul()[[idx]])
+                                           idx <- idx + 1
+                                           exec.simulation(initial.layers = 1,
+                                                           n.components = params$n.components,
+                                                           vertices = params$n.final.fragments,  
+                                                           edges.nr=sample(c(edges.val, edges.val), 1),
+                                                           balance = params$balance,
+                                                           components.balance = params$components.balance,
+                                                           disturbance = params$disturbance,
+                                                           aggreg.factor = params$aggreg.factor,
+                                                           planar = params$planar,
+                                                           asymmetric.transport.from = asymmetric,
+                                                           asymmetric.balance.adjust = asymmetric.balance.adjust,
+                                                           edge.loss = params$edge.loss,
+                                                           vertice.loss = params$vertice.loss)
+                                         }
       
       hypothese2.res <- foreach::foreach(i = seq_len(input$replications), .combine = "rbind",
                                          .errorhandling = "remove") %do%{
-         rngtools::setRNG(rng.simul[[idx]])
-         idx <- idx + 1
-         exec.simulation(initial.layers = 2,
-                         n.components = params$n.components,
-                         vertices = params$n.final.fragments,  
-                         balance = params$balance,
-                         components.balance = params$components.balance,
-                         disturbance = params$disturbance,
-                         aggreg.factor = params$aggreg.factor,
-                         planar = params$planar,
-                         asymmetric.transport.from = asymmetric,
-                         edge.loss = params$edge.loss,
-                         vertice.loss = params$vertice.loss)
-       }
+                                           rngtools::setRNG(rng.simul()[[idx]])
+                                           idx <- idx + 1
+                                           exec.simulation(initial.layers = 2,
+                                                           n.components = params$n.components,
+                                                           vertices = params$n.final.fragments,  
+                                                           edges.nr=sample(c(edges.val, edges.val), 1),
+                                                           balance = params$balance,
+                                                           components.balance = params$components.balance,
+                                                           disturbance = params$disturbance,
+                                                           aggreg.factor = params$aggreg.factor,
+                                                           planar = params$planar,
+                                                           asymmetric.transport.from = asymmetric,
+                                                           asymmetric.balance.adjust = asymmetric.balance.adjust,
+                                                           edge.loss = params$edge.loss,
+                                                           vertice.loss = params$vertice.loss)
+                                         }
     } # end else
     
-    if(is.null(hypothese1.res) | is.null(hypothese2.res)){
-      showNotification("No solution found for those parameters.", duration = 12)
+    if(is.null(hypothese1.res) & is.null(hypothese2.res)){
+      removeNotification("waiting.msg")
+      showNotification("No solution found for those parameters.", duration = 12, id="no.solution")
       return(NULL)
     }
     
-    if(nrow(hypothese1.res[complete.cases(hypothese1.res),]) < 31 | 
-       nrow(hypothese2.res[complete.cases(hypothese2.res),]) < 31){
-      showNotification("Excessive information loss. For each hypothesis, less than 30 graphs with valid cohesion values generated. Increase the number of replications or decrease information loss parameters.", duration = 12)
+    no.h1.res <- TRUE
+    if( ! is.null(hypothese1.res)){
+      no.h1.res <- nrow(hypothese1.res[complete.cases(hypothese1.res),]) < 30
+    }
+    no.h2.res <- TRUE
+    if( ! is.null(hypothese2.res)){
+      no.h2.res <- nrow(hypothese2.res[complete.cases(hypothese2.res),]) < 30
+    } 
+    
+    removeNotification("waiting.msg")
+    
+    if(no.h1.res & no.h2.res){
+      showNotification("Less than 30 graphs with valid cohesion values generated with these parameters. Increase the number of replications or decrease the values of 'information loss' parameters.")
       return(NULL)
+    }
+    
+    if(no.h1.res){
+      showNotification("Less than 30 graphs with valid cohesion values generated under the 'single deposition event' hypothesis with these parameters.", 
+                       id="no.simul.results1")
+      hypothese1.res <- hypothese2.res[1, ]
+      hypothese1.res[,] <- NA
+    }
+    
+    if(no.h2.res){
+      showNotification("Less than 30 graphs with valid cohesion values generated under the 'two deposition events' hypothesis with these parameters.", 
+                       id="no.simul.results2")
+      hypothese2.res <- hypothese1.res[1, ]
+      hypothese2.res[,] <- NA
     }
     
     hypothese1.res$hypothesis <- "1"
@@ -1358,7 +1481,6 @@ output$robustnessText <- renderText({robustnessText()})
     
     hypotheses.df <- rbind(hypothese1.res, hypothese2.res)
     exec.time <- Sys.time() - start.time
-    removeNotification("waiting.msg")
     
     comment(hypotheses.df) <- paste(round(as.numeric(exec.time), 0), units(exec.time))
     hypotheses.df
@@ -1367,10 +1489,16 @@ output$robustnessText <- renderText({robustnessText()})
   output$simul.graph.nr <- renderUI({
     req(hypotheses)
     hypotheses.df <- hypotheses()
+    
     if(is.null(hypotheses.df)) return()
     hypotheses.df <- hypotheses.df[complete.cases(hypotheses.df),]
-    HTML("<b>", paste( round(nrow(hypotheses.df)/ 2, 0), "</b> graphs with valid cohesion values generated in <b>",
-                       comment(hypotheses.df), "</b>"))
+    
+    res.by.hypo <- table(c(hypotheses.df$hypothesis, "1", "2")) - 1
+    
+    HTML(paste0("<b>", nrow(hypotheses.df), "</b> valid graphs generated in <b>",
+                       comment(hypotheses.df), "</b> (<b>",
+         res.by.hypo[[1]], "</b> for H1, <b>", res.by.hypo[[2]], "</b> for H2)."
+         ))
   })
   
   summary.tab <- eventReactive(input$goButton, {# summary table  ----
@@ -1378,6 +1506,7 @@ output$robustnessText <- renderText({robustnessText()})
     
     hypotheses.df <- hypotheses()
     if(is.null(hypotheses.df)) return()
+    if(sort(table(hypotheses.df$hypothesis))[1] < 30) return() # if results about one hypothesis only
     
     colnames(hypotheses.df) <- c("admixture", "cohesion1", "cohesion2", "n.objects", "edges", "fragments", "balance", "weightsum", "weights.median", "weights.sd", "hypothesis")
     hypotheses.df <- hypotheses.df[, c("admixture", "cohesion1", "cohesion2", "edges", "balance", "weightsum", "hypothesis")]
@@ -1416,7 +1545,7 @@ output$robustnessText <- renderText({robustnessText()})
                                    labels = c(gsub("^(.*) /.*", "\\1", units.pair), gsub("^.*/ (.*)", "\\1", units.pair)))
     
     hypotheses.df2$hypothesis <- factor(hypotheses.df2$hypothesis, levels = c("1", "2"),
-                                        labels=c("Hypothesis 1", "Hypothesis 2"))
+                                        labels=c("Hypothesis: 1 deposition event", "Hypothesis: 2 deposition events"))
     
     cohes.values <- archeofrag::frag.layers.cohesion(obs.graph, "spatial.variable", verbose = FALSE)
     
@@ -1515,7 +1644,7 @@ output$robustnessText <- renderText({robustnessText()})
     req(hypotheses)
     hypotheses.df <- hypotheses()
     if(is.null(hypotheses.df)) return()
-    if(length(unique(hypotheses.df$n.objects)) < 2) return()
+    if(length(unique(hypotheses.df$n.objects)) < 3) return()
     obs.graph <- graph.selected()
     
     ggplot2::ggplot(hypotheses.df, ggplot2::aes(x= .data[["n.objects"]], fill = .data[["hypothesis"]])) +
@@ -1564,7 +1693,7 @@ output$robustnessText <- renderText({robustnessText()})
     hypotheses.df <- hypotheses()
     if(is.null(hypotheses.df)) return()
     
-    if(length(unique(hypotheses.df$v.obs)) < 2) return()
+    if(length(unique(hypotheses.df$v.obs)) < 3) return()
     obs.graph <- graph.selected()
     
     ggplot2::ggplot(hypotheses.df, ggplot2::aes(x= .data[["v.obs"]], fill = .data[["hypothesis"]])) +
@@ -1810,7 +1939,7 @@ output$robustnessText <- renderText({robustnessText()})
     # NeW method : remove duplicates:
     idx <- t(apply(recoded.spatial.units, 1, sort))
     idx <- ! duplicated(idx)
-
+    
     pairs <- pairs[idx, ]
     recoded.spatial.units <- recoded.spatial.units[idx, ]
     
@@ -1963,7 +2092,7 @@ output$robustnessText <- renderText({robustnessText()})
     if(obs.cohes.diff.median == min.cohes.diff.median){
       comments.str <- "No merging solution has a lower median value for cohesion differences."
     } else{
-      comments.str <- paste(obs.cohes.diff.median.nr, "merging solutions returned lower median cohesion difference values than the <font color=Orange>non-merged</font> units series.")
+      comments.str <- paste(obs.cohes.diff.median.nr, "merging solutions returned lower median <i>cohesion difference</i> values than the <font color=Orange>non-merged</font> units series.")
     }
     
     nr.sp.units <- which(names(optim.results[[1]]) == "type") - 1
@@ -2161,7 +2290,7 @@ output$robustnessText <- renderText({robustnessText()})
   })
   
   
-  frag.graph.viz <- reactive({   
+  frag.graph.viz <- reactive({    # graph plot -----
     req(input$x.plot.variable, graph.selected())
     
     g <- graph.selected()
@@ -2991,15 +3120,10 @@ output$robustnessText <- renderText({robustnessText()})
   
   
   # DATASETS ----
-  archeofrag.datasets <- gsub("(.*) \\(.*","\\1", archeofrag.datasets)
-  connection.datasets <- archeofrag.datasets[ grep(".connection", archeofrag.datasets)]
-  fragments.datasets <- archeofrag.datasets[ grep(".fragments", archeofrag.datasets)]
-  
   get.data.comment <- function(dataname, comm.index){
     eval(parse(text = paste0("comment(archeofrag::", dataname, ")[", comm.index, "]")))
   }
   
-
   refit.summary <- data.frame(
     "Name" = sapply(fragments.datasets, get.data.comment, 1),
     "Fragments" = NA,
@@ -3027,7 +3151,7 @@ output$robustnessText <- renderText({robustnessText()})
   refit.summary$Relations <- sapply(g_list, igraph::gsize)
   
   output$datasetsTab <- DT::renderDT({ 
-     DT::datatable(refit.summary[, -8], rownames = TRUE,
+    DT::datatable(refit.summary[, -8], rownames = TRUE,
                   escape = seq(3, 6),
                   style = "default",
                   selection = 'single',
@@ -3037,9 +3161,9 @@ output$robustnessText <- renderText({robustnessText()})
   
   observeEvent(input$use_example, {
     row.id <- which(unique(data.names) == input$use_example)
-        DT::selectRows(DT::dataTableProxy("datasetsTab"), row.id)
-})
-      
+    DT::selectRows(DT::dataTableProxy("datasetsTab"), row.id)
+  })
+  
   ## dl datasets table ----
   output$datasets.download <- downloadHandler(
     filename =  paste0("archeofrag-datasets.csv"),
@@ -3048,17 +3172,13 @@ output$robustnessText <- renderText({robustnessText()})
     }
   )
   
-  ## load dataset individual links ----
-    observeEvent(input$datasetsTab_rows_selected, {
-      
-    dataset.name <- fragments.datasets[ input$datasetsTab_rows_selected ]
-    dataset.name <- gsub("^(.*)\\..*", "\\1", dataset.name)
-    
+  ## update dataset drop-list menu selection ----
+  observeEvent(input$datasetsTab_rows_selected, {
     updateSelectInput(session,
                       "use_example", "Load example data", 
                       choices = c("-", data.names, use.names=FALSE), 
-                      selected = unique(data.names[names(data.names) %in% dataset.name])
-    )    
+                      selected = data.names[input$datasetsTab_rows_selected]
+    )
   })
   
   # FIGURES to zoom in -----
